@@ -1,8 +1,13 @@
 {
-    "version": "2.2.0",
-    "changelog": "Исправлен запуск рабочего стола, отключён зум системы, обновлён Recovery.",
-    "apk_url": "https://vmrcompany.github.io/grove-os/GroveOS.apk",
-    "bundle_url": "https://vmrcompany.github.io/grove-os/grove.js",
-    "recovery_url": "https://vmrcompany.github.io/grove-os/grove-recovery.img",
-    "sha256": "5dc9fcc43dc57d330f12806371b32ca5230d1243f7c18f900cd3d9079238b635"
+  "version": "2.3.0",
+  "codename": "Betagrovic",
+  "changelog": "Betagrovic: вход в Recovery громкостью, раздельные обновления системы и Recovery, шторка, поворот экрана, браузер, бета Android-приложений.",
+  "apk_url": "https://vmrcompany.github.io/grove-os/GroveOS.apk",
+  "bundle_url": "https://vmrcompany.github.io/grove-os/grove.js",
+  "recovery_url": "https://vmrcompany.github.io/grove-os/grove-recovery.img",
+  "fill_url": "https://vmrcompany.github.io/grove-os/fill_recovery.sh",
+  "recovery_version": "2.3.0",
+  "recovery_changelog": "Grove Recovery 2.3 Betagrovic",
+  "sha256": "b2ae3bd116bde379ab0dfa9216987bad2dadac6850927dda7cf01a7dee0a4901",
+  "recovery_sha256": "6f8525863ca4b0b63543454b5475b3a4b630443b838038db1378841b8990c0b8"
 }

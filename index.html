@@ -24,8 +24,8 @@
   <section class="hero">
     <div class="hero-copy">
       <p class="eyebrow">Android 4.0 и новее</p>
-      <h1>Рабочий стол Grove OS для Android-устройств</h1>
-      <p>Системный лаунчер, файлы, галерея, терминал PowerShell, пакеты .grv и обновления по воздуху. Подключите устройство по USB и поставьте систему установщиком или вручную.</p>
+      <h1>Операционная система Grove OS для Android-устройств</h1>
+      <p>Grove OS 2.3 Betagrovic: файлы, галерея, терминал PowerShell, пакеты .grv, браузер и обновления по воздуху. Подключите устройство по USB и поставьте систему установщиком или вручную.</p>
       <div class="hero-actions">
         <a class="btn" href="GroveLoader.exe">Скачать GroveLoader.exe</a>
         <a class="btn ghost" href="grove-recovery.img">Скачать Recovery</a>
@@ -87,6 +87,16 @@ adb push fill_recovery.sh /mnt/sdcard/GroveBackup/fill_recovery.sh
 adb shell sh /mnt/sdcard/GroveBackup/fill_recovery.sh</pre>
       <p>Скрипт записи: <a href="fill_recovery.sh">fill_recovery.sh</a>. Записывайте образ только в раздел recovery. Boot и bootloader не трогайте. На телефонах с другим разделом recovery этот образ не записывайте — поставьте только APK.</p>
       <p>В меню Recovery есть boot, reboot, poweroff, restore-stock и wipe-cache. Пункт restore-stock возвращает заводской Android из сохранённой копии.</p>
+      <h3>Как войти в Recovery</h3>
+      <ul>
+        <li>Если есть кнопка Home и нет кнопок громкости: выключите устройство и зажмите питание + Home.</li>
+        <li>Если кнопки Home нет, но есть громкость: выключите устройство и зажмите питание + громкость вверх. На части телефонов работает питание + громкость вниз.</li>
+        <li>Если есть и Home, и громкость: сначала попробуйте питание + Home, затем питание + громкость вверх.</li>
+        <li>Пока Grove OS уже запущена: зажмите обе кнопки громкости примерно на полторы секунды. Если есть Home, можно зажать Home и громкость.</li>
+        <li>В Grove OS откройте быстрые настройки и нажмите Recovery.</li>
+        <li>С компьютера: <code>adb reboot recovery</code>.</li>
+      </ul>
+      <p class="note">Комбинация при полностью выключенном устройстве задаётся загрузчиком телефона. Grove OS добавляет вход по громкости, пока система уже работает, чтобы Recovery открывался и на устройствах без кнопки Home.</p>
 
       <h3>2. Поставить GroveOS.apk</h3>
       <p>Скачайте свежий <a href="GroveOS.apk">GroveOS.apk</a>:</p>
@@ -100,7 +110,7 @@ adb reboot</pre>
 
     <section id="ota" class="panel">
       <h2>Обновления по воздуху</h2>
-      <p>Устройство читает <a href="version.json">version.json</a>. Если на сайте версия новее, появляется окно с вопросом об обновлении. Кнопка «Установить» скачивает APK, проверяет SHA-256, ставит систему и перезагружает устройство.</p>
+      <p>Устройство читает <a href="version.json">version.json</a>. Один раз после каждой перезагрузки может появиться окно «Обновите систему» или «Обновите Recovery». Кнопка «Обновить» скачивает файл, показывает ход установки и перезагружает устройство. Потом проверить обновление можно в Настройках, раздел «Обновления ПО»: там видны текущая версия и имя выпуска, отдельно система и отдельно Recovery.</p>
       <p>В терминале то же самое: <code>Get-GroveUpdate</code> и <code>Update-GroveOS</code>. Справка: <code>help</code>.</p>
     </section>
   </main>

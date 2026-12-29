@@ -320,7 +320,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     function seedTree() {
       var now = Date.now();
-      var welcome = ["Добро пожаловать в Grove OS", "", "Рабочий стол, файлы, терминал и параметры уже установлены.", "Браузер и другие программы ставятся из папки «Установщики»: откройте файл .gapp.", "", "С чего начать", "• Установщики — Браузер.gapp, Википедия.gapp, Карты.gapp, Холст.gapp", "• Параметры — фон, панель задач, приложения по умолчанию, учётная запись", "• Центр программ — установить файл .gapp или любой сайт https", "• Терминал — команда help", "• Файлы — импорт папки копирует выбранный каталог устройства", "", "Импорт не читает память телефона сам. Система показывает окно выбора,", "и в домашнюю папку попадает только то, что вы отметили.", "За один раз копируется до 64 МБ на файл и до 400 МБ всего.", ""].join("\n");
+      var welcome = ["Добро пожаловать в Grove OS", "", "Система, файлы, терминал и параметры уже установлены.", "Браузер и другие программы ставятся из папки «Установщики»: откройте файл .gapp.", "", "С чего начать", "• Установщики — Браузер.gapp, Википедия.gapp, Карты.gapp, Холст.gapp", "• Параметры — фон, панель задач, приложения по умолчанию, учётная запись", "• Центр программ — установить файл .gapp или любой сайт https", "• Терминал — команда help", "• Файлы — импорт папки копирует выбранный каталог устройства", "", "Импорт не читает память телефона сам. Система показывает окно выбора,", "и в домашнюю папку попадает только то, что вы отметили.", "За один раз копируется до 64 МБ на файл и до 400 МБ всего.", ""].join("\n");
       var svg = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"360\" viewBox=\"0 0 640 360\">\n  <defs>\n    <linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1a2740\"/>\n      <stop offset=\"0.55\" stop-color=\"#c4846a\"/>\n      <stop offset=\"1\" stop-color=\"#1d3a2e\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"640\" height=\"360\" fill=\"url(#g)\"/>\n  <circle cx=\"470\" cy=\"110\" r=\"34\" fill=\"#f0d7a2\"/>\n  <path d=\"M80 250 C180 180 240 210 320 160 C400 110 470 190 560 150 L560 300 L80 300 Z\" fill=\"#16382c\"/>\n  <text x=\"48\" y=\"78\" fill=\"#f4f7f2\" font-family=\"sans-serif\" font-size=\"42\">Grove OS</text>\n</svg>";
       var root = emptyDir();
       root.mtime = now;
@@ -1055,6 +1055,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       el.replaceChildren();
       el.classList.remove("letter-icon");
       el.style.removeProperty("--tile");
+      if (pkg && pkg.icon) {
+        el.classList.add("has-art");
+        var _img = document.createElement("img");
+        _img.alt = "";
+        _img.draggable = false;
+        _img.src = pkg.icon;
+        _img.addEventListener("error", function () {
+          el.classList.remove("has-art");
+          el.innerHTML = icon("grid");
+        });
+        el.append(_img);
+        return;
+      }
       if (pkg && (pkg.kind === "web" || pkg.kind === "page")) {
         el.classList.remove("has-art");
         el.classList.add("letter-icon");
@@ -1120,7 +1133,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       id: "software",
       names: ["software", "gnome-software"],
       title: "Центр программ",
-      summary: "Установка приложений рабочего стола.",
+      summary: "Установка приложений Grove OS.",
       preinstalled: true,
       system: true
     }, {
@@ -1226,6 +1239,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         this.storage = storage;
         this.listeners = new Set();
         this.apps = new Map();
+        this.androidApps = new Map();
         this.installed = new Set(CATALOG.filter(function (pkg) {
           return pkg.preinstalled;
         }).map(function (pkg) {
@@ -1319,7 +1333,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         value: function get(id) {
           return CATALOG.find(function (pkg) {
             return pkg.id === id;
-          }) || this.apps.get(id) || null;
+          }) || this.apps.get(id) || this.androidApps.get(id) || null;
         }
       }, {
         key: "find",
@@ -1347,8 +1361,38 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }, {
         key: "isInstalled",
         value: function isInstalled(id) {
+          if (this.androidApps.has(id)) return true;
           var pkg = this.find(id);
           return this.installed.has(pkg ? pkg.id : id);
+        }
+      }, {
+        key: "setAndroidApps",
+        value: function setAndroidApps(list) {
+          this.androidApps = new Map();
+          var rows = Array.isArray(list) ? list : [];
+          var _iterator0 = _createForOfIteratorHelper(rows),
+            _step0;
+          try {
+            for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
+              var item = _step0.value;
+              if (!item || !item.id) continue;
+              this.androidApps.set(item.id, {
+                id: item.id,
+                names: [item.id, item.package || item.id],
+                title: item.title || item.package || item.id,
+                summary: "Приложение Android, бета-запуск из Grove OS.",
+                package: item.package || "",
+                icon: item.icon || "",
+                kind: "android",
+                system: false,
+                preinstalled: true
+              });
+            }
+          } catch (err) {
+            _iterator0.e(err);
+          } finally {
+            _iterator0.f();
+          }
         }
       }, {
         key: "known",
@@ -1362,17 +1406,29 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var rows = CATALOG.filter(function (pkg) {
             return _this6.installed.has(pkg.id);
           });
-          var _iterator0 = _createForOfIteratorHelper(this.apps.values()),
-            _step0;
+          var _iterator1 = _createForOfIteratorHelper(this.apps.values()),
+            _step1;
           try {
-            for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
-              var app = _step0.value;
+            for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
+              var app = _step1.value;
               if (this.installed.has(app.id)) rows.push(app);
             }
           } catch (err) {
-            _iterator0.e(err);
+            _iterator1.e(err);
           } finally {
-            _iterator0.f();
+            _iterator1.f();
+          }
+          var _iterator10 = _createForOfIteratorHelper(this.androidApps.values()),
+            _step10;
+          try {
+            for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+              var _app = _step10.value;
+              rows.push(_app);
+            }
+          } catch (err) {
+            _iterator10.e(err);
+          } finally {
+            _iterator10.f();
           }
           return rows;
         }
@@ -1471,11 +1527,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var locals = [];
       var centrals = [];
       var offset = 0;
-      var _iterator1 = _createForOfIteratorHelper(files),
-        _step1;
+      var _iterator11 = _createForOfIteratorHelper(files),
+        _step11;
       try {
-        for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
-          var file = _step1.value;
+        for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+          var file = _step11.value;
           var name = TEXT.encode(file.name);
           var data = typeof file.data === "string" ? TEXT.encode(file.data) : file.data;
           var crc = crc32(data);
@@ -1508,9 +1564,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           offset += local.length;
         }
       } catch (err) {
-        _iterator1.e(err);
+        _iterator11.e(err);
       } finally {
-        _iterator1.f();
+        _iterator11.f();
       }
       var centralSize = centrals.reduce(function (sum, part) {
         return sum + part.length;
@@ -1525,18 +1581,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var total = offset + centralSize + end.length;
       var out = new Uint8Array(total);
       var cursor = 0;
-      var _iterator10 = _createForOfIteratorHelper(locals.concat(centrals, [end])),
-        _step10;
+      var _iterator12 = _createForOfIteratorHelper(locals.concat(centrals, [end])),
+        _step12;
       try {
-        for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
-          var part = _step10.value;
+        for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
+          var part = _step12.value;
           out.set(part, cursor);
           cursor += part.length;
         }
       } catch (err) {
-        _iterator10.e(err);
+        _iterator12.e(err);
       } finally {
-        _iterator10.f();
+        _iterator12.f();
       }
       return out;
     }
@@ -1763,20 +1819,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     function _filesFromParts() {
       _filesFromParts = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5(parts) {
-        var files, _iterator13, _step13, part, data, inflated, text, _t5;
+        var files, _iterator15, _step15, part, data, inflated, text, _t5;
         return _regenerator().w(function (_context5) {
           while (1) switch (_context5.p = _context5.n) {
             case 0:
               files = {};
-              _iterator13 = _createForOfIteratorHelper(parts);
+              _iterator15 = _createForOfIteratorHelper(parts);
               _context5.p = 1;
-              _iterator13.s();
+              _iterator15.s();
             case 2:
-              if ((_step13 = _iterator13.n()).done) {
+              if ((_step15 = _iterator15.n()).done) {
                 _context5.n = 10;
                 break;
               }
-              part = _step13.value;
+              part = _step15.value;
               if (!(!part.name || part.name.endsWith("/"))) {
                 _context5.n = 3;
                 break;
@@ -1829,10 +1885,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 11:
               _context5.p = 11;
               _t5 = _context5.v;
-              _iterator13.e(_t5);
+              _iterator15.e(_t5);
             case 12:
               _context5.p = 12;
-              _iterator13.f();
+              _iterator15.f();
               return _context5.f(12);
             case 13:
               return _context5.a(2, packageFromFiles(files));
@@ -1862,11 +1918,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         };
       }
       var files = {};
-      var _iterator11 = _createForOfIteratorHelper(scanned.parts),
-        _step11;
+      var _iterator13 = _createForOfIteratorHelper(scanned.parts),
+        _step13;
       try {
-        for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
-          var part = _step11.value;
+        for (_iterator13.s(); !(_step13 = _iterator13.n()).done;) {
+          var part = _step13.value;
           if (!part.name || part.name.endsWith("/")) continue;
           var _text = decodeStrict(part.data);
           if (_text == null) return {
@@ -1876,9 +1932,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           files[part.name] = _text;
         }
       } catch (err) {
-        _iterator11.e(err);
+        _iterator13.e(err);
       } finally {
-        _iterator11.f();
+        _iterator13.f();
       }
       return packageFromFiles(files);
     }
@@ -2116,18 +2172,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (fs.exists(marker)) return;
       fs.batch(function () {
         fs.mkdirp("/home/user/Установщики");
-        var _iterator12 = _createForOfIteratorHelper(bundledInstallers()),
-          _step12;
+        var _iterator14 = _createForOfIteratorHelper(bundledInstallers()),
+          _step14;
         try {
-          for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
-            var file = _step12.value;
+          for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
+            var file = _step14.value;
             var path = "/home/user/\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0449\u0438\u043A\u0438/".concat(file.name);
             if (!fs.exists(path)) fs.writeText(path, file.body);
           }
         } catch (err) {
-          _iterator12.e(err);
+          _iterator14.e(err);
         } finally {
-          _iterator12.f();
+          _iterator14.f();
         }
         fs.writeText(marker, "1\n");
       });
@@ -2352,28 +2408,28 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function cleanPinned(list) {
       if (!Array.isArray(list)) return null;
       var out = [];
-      var _iterator14 = _createForOfIteratorHelper(list),
-        _step14;
+      var _iterator16 = _createForOfIteratorHelper(list),
+        _step16;
       try {
-        for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
-          var id = _step14.value;
+        for (_iterator16.s(); !(_step16 = _iterator16.n()).done;) {
+          var id = _step16.value;
           if (allowedAppId(id) && !out.includes(id)) out.push(id);
         }
       } catch (err) {
-        _iterator14.e(err);
+        _iterator16.e(err);
       } finally {
-        _iterator14.f();
+        _iterator16.f();
       }
       return out.slice(0, 16);
     }
     function cleanDesktop(list) {
       if (!Array.isArray(list)) return null;
       var out = [];
-      var _iterator15 = _createForOfIteratorHelper(list),
-        _step15;
+      var _iterator17 = _createForOfIteratorHelper(list),
+        _step17;
       try {
         var _loop2 = function _loop2() {
-          var item = _step15.value;
+          var item = _step17.value;
           if (!item || !allowedAppId(item.id) || out.some(function (row) {
             return row.id === item.id;
           })) return 1; // continue
@@ -2385,13 +2441,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             y: Number.isFinite(y) ? Math.max(0, Math.min(4000, Math.round(y))) : 12
           });
         };
-        for (_iterator15.s(); !(_step15 = _iterator15.n()).done;) {
+        for (_iterator17.s(); !(_step17 = _iterator17.n()).done;) {
           if (_loop2()) continue;
         }
       } catch (err) {
-        _iterator15.e(err);
+        _iterator17.e(err);
       } finally {
-        _iterator15.f();
+        _iterator17.f();
       }
       return out.slice(0, 24);
     }
@@ -2504,17 +2560,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       function save() {
         storage.setItem(KEY, JSON.stringify(current));
         apply();
-        var _iterator16 = _createForOfIteratorHelper(listeners),
-          _step16;
+        var _iterator18 = _createForOfIteratorHelper(listeners),
+          _step18;
         try {
-          for (_iterator16.s(); !(_step16 = _iterator16.n()).done;) {
-            var fn = _step16.value;
+          for (_iterator18.s(); !(_step18 = _iterator18.n()).done;) {
+            var fn = _step18.value;
             fn(current);
           }
         } catch (err) {
-          _iterator16.e(err);
+          _iterator18.e(err);
         } finally {
-          _iterator16.f();
+          _iterator18.f();
         }
       }
       apply();
@@ -2557,10 +2613,53 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         isAndroid: isAndroid,
         version: function version() {
           try {
-            return isAndroid ? android.getVersion() : "2.1.0";
+            return isAndroid ? android.getVersion() : "2.3.0";
           } catch (_err) {
-            return "2.1.0";
+            return "2.3.0";
           }
+        },
+        codename: function codename() {
+          try {
+            return isAndroid && android.getCodename ? android.getCodename() : "Betagrovic";
+          } catch (_err) {
+            return "Betagrovic";
+          }
+        },
+        recoveryVersion: function recoveryVersion() {
+          try {
+            return isAndroid && android.getRecoveryVersion ? android.getRecoveryVersion() : "0";
+          } catch (_err) {
+            return "0";
+          }
+        },
+        checkUpdates: function checkUpdates() {
+          if (!isAndroid || !android.checkUpdates) return {
+            ok: false
+          };
+          return parse(android.checkUpdates(), {
+            ok: false
+          });
+        },
+        startSystemUpdate: function startSystemUpdate() {
+          if (isAndroid && android.startSystemUpdate) android.startSystemUpdate();
+        },
+        startRecoveryUpdate: function startRecoveryUpdate() {
+          if (isAndroid && android.startRecoveryUpdate) android.startRecoveryUpdate();
+        },
+        listAndroidApps: function listAndroidApps() {
+          if (!isAndroid || !android.listAndroidApps) return [];
+          return parse(android.listAndroidApps(), []);
+        },
+        launchAndroidApp: function launchAndroidApp(pkg) {
+          return isAndroid && android.launchAndroidApp ? android.launchAndroidApp(pkg) : false;
+        },
+        inspectApk: function inspectApk(path) {
+          if (!isAndroid || !android.inspectApk) return {
+            ok: false
+          };
+          return parse(android.inspectApk(path), {
+            ok: false
+          });
         },
         pickFiles: function pickFiles(dir) {
           if (isAndroid) android.pickFiles(dir || "/internal/Imported");
@@ -3103,18 +3202,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             var _block3 = collectBlock(i + 1, ind);
             var seq = evalExpr(_m[2]);
             var list = Array.isArray(seq) ? seq : String(seq).split("");
-            var _iterator17 = _createForOfIteratorHelper(list),
-              _step17;
+            var _iterator19 = _createForOfIteratorHelper(list),
+              _step19;
             try {
-              for (_iterator17.s(); !(_step17 = _iterator17.n()).done;) {
-                var item = _step17.value;
+              for (_iterator19.s(); !(_step19 = _iterator19.n()).done;) {
+                var item = _step19.value;
                 env.vars[_m[1]] = item;
                 execBlock(_block3.body);
               }
             } catch (err) {
-              _iterator17.e(err);
+              _iterator19.e(err);
             } finally {
-              _iterator17.f();
+              _iterator19.f();
             }
             i = _block3.next;
             continue;
@@ -3807,18 +3906,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           case "get-groveupdate":
             {
               var _body3 = "";
-              var _iterator18 = _createForOfIteratorHelper(UPDATE_URLS),
-                _step18;
+              var _iterator20 = _createForOfIteratorHelper(UPDATE_URLS),
+                _step20;
               try {
-                for (_iterator18.s(); !(_step18 = _iterator18.n()).done;) {
-                  var _url = _step18.value;
+                for (_iterator20.s(); !(_step20 = _iterator20.n()).done;) {
+                  var _url = _step20.value;
                   _body3 = native && native.httpGet ? native.httpGet(_url) : "";
                   if (_body3) break;
                 }
               } catch (err) {
-                _iterator18.e(err);
+                _iterator20.e(err);
               } finally {
-                _iterator18.f();
+                _iterator20.f();
               }
               if (!_body3) return fail(1, "манифест обновлений недоступен");
               return ok(_body3 + (_body3.endsWith("\n") ? "" : "\n"));
@@ -3826,18 +3925,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           case "update-groveos":
             {
               var _body4 = "";
-              var _iterator19 = _createForOfIteratorHelper(UPDATE_URLS),
-                _step19;
+              var _iterator21 = _createForOfIteratorHelper(UPDATE_URLS),
+                _step21;
               try {
-                for (_iterator19.s(); !(_step19 = _iterator19.n()).done;) {
-                  var _url2 = _step19.value;
+                for (_iterator21.s(); !(_step21 = _iterator21.n()).done;) {
+                  var _url2 = _step21.value;
                   _body4 = native && native.httpGet ? native.httpGet(_url2) : "";
                   if (_body4) break;
                 }
               } catch (err) {
-                _iterator19.e(err);
+                _iterator21.e(err);
               } finally {
-                _iterator19.f();
+                _iterator21.f();
               }
               if (!_body4) return fail(1, "не удалось получить version.json");
               var info;
@@ -3927,7 +4026,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   /* settings.js */
   (function () {
     var WALLPAPERS = __m.WALLPAPERS;
-    var PAGES = [["system", "Система"], ["sound", "Звук"], ["network", "Сеть и интернет"], ["personalize", "Персонализация"], ["apps", "Приложения"], ["accounts", "Учётные записи"], ["time", "Время и язык"], ["access", "Специальные возможности"], ["privacy", "Конфиденциальность и безопасность"], ["update", "Центр обновления"], ["about", "О системе"]];
+    var PAGES = [["system", "Система"], ["sound", "Звук"], ["network", "Сеть и интернет"], ["personalize", "Персонализация"], ["apps", "Приложения"], ["accounts", "Учётные записи"], ["time", "Время и язык"], ["access", "Специальные возможности"], ["privacy", "Конфиденциальность и безопасность"], ["update", "Обновления ПО"], ["about", "О системе"]];
     function mountSettings(container, api) {
       container.classList.add("app-settings");
       var nav = document.createElement("div");
@@ -3941,17 +4040,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       search.className = "settings-search";
       var _show = function show(id) {
         current = id;
-        var _iterator20 = _createForOfIteratorHelper(nav.querySelectorAll(".nav-btn")),
-          _step20;
+        var _iterator22 = _createForOfIteratorHelper(nav.querySelectorAll(".nav-btn")),
+          _step22;
         try {
-          for (_iterator20.s(); !(_step20 = _iterator20.n()).done;) {
-            var btn = _step20.value;
+          for (_iterator22.s(); !(_step22 = _iterator22.n()).done;) {
+            var btn = _step22.value;
             btn.classList.toggle("selected", btn.dataset.id === id);
           }
         } catch (err) {
-          _iterator20.e(err);
+          _iterator22.e(err);
         } finally {
-          _iterator20.f();
+          _iterator22.f();
         }
         pane.replaceChildren();
         var page = document.createElement("div");
@@ -3970,13 +4069,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           return item[1].toLowerCase().includes(query);
         });
         if (!rows.length) nav.append(note("Ничего не найдено."));
-        var _iterator21 = _createForOfIteratorHelper(rows),
-          _step21;
+        var _iterator23 = _createForOfIteratorHelper(rows),
+          _step23;
         try {
           var _loop3 = function _loop3() {
-            var _step21$value = _slicedToArray(_step21.value, 2),
-              id = _step21$value[0],
-              label = _step21$value[1];
+            var _step23$value = _slicedToArray(_step23.value, 2),
+              id = _step23$value[0],
+              label = _step23$value[1];
             var tab = button(label, "nav-btn", function () {
               return _show(id);
             });
@@ -3984,13 +4083,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             if (id === current) tab.classList.add("selected");
             nav.append(tab);
           };
-          for (_iterator21.s(); !(_step21 = _iterator21.n()).done;) {
+          for (_iterator23.s(); !(_step23 = _iterator23.n()).done;) {
             _loop3();
           }
         } catch (err) {
-          _iterator21.e(err);
+          _iterator23.e(err);
         } finally {
-          _iterator21.f();
+          _iterator23.f();
         }
       };
       search.addEventListener("input", paintNav);
@@ -4100,13 +4199,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       page.append(heading("Фон"));
       var walls = document.createElement("div");
       walls.className = "swatches";
-      var _iterator22 = _createForOfIteratorHelper(WALLPAPERS),
-        _step22;
+      var _iterator24 = _createForOfIteratorHelper(WALLPAPERS),
+        _step24;
       try {
         var _loop5 = function _loop5() {
-          var _step22$value = _slicedToArray(_step22.value, 2),
-            value = _step22$value[0],
-            label = _step22$value[1];
+          var _step24$value = _slicedToArray(_step24.value, 2),
+            value = _step24$value[0],
+            label = _step24$value[1];
           var sw = document.createElement("button");
           sw.type = "button";
           sw.className = "swatch wp-".concat(value).concat(api.prefs.data.wallpaper === value ? " selected" : "");
@@ -4119,13 +4218,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           });
           walls.append(sw);
         };
-        for (_iterator22.s(); !(_step22 = _iterator22.n()).done;) {
+        for (_iterator24.s(); !(_step24 = _iterator24.n()).done;) {
           _loop5();
         }
       } catch (err) {
-        _iterator22.e(err);
+        _iterator24.e(err);
       } finally {
-        _iterator22.f();
+        _iterator24.f();
       }
       page.append(walls);
       page.append(button("Выбрать обои из памяти устройства", "btn primary", function () {
@@ -4157,11 +4256,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           key = _kinds$_i[0],
           label = _kinds$_i[1];
         var select = document.createElement("select");
-        var _iterator23 = _createForOfIteratorHelper(api.packages.listInstalled()),
-          _step23;
+        var _iterator25 = _createForOfIteratorHelper(api.packages.listInstalled()),
+          _step25;
         try {
-          for (_iterator23.s(); !(_step23 = _iterator23.n()).done;) {
-            var pkg = _step23.value;
+          for (_iterator25.s(); !(_step25 = _iterator25.n()).done;) {
+            var pkg = _step25.value;
             var option = document.createElement("option");
             option.value = pkg.id;
             option.textContent = pkg.title;
@@ -4169,9 +4268,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             select.append(option);
           }
         } catch (err) {
-          _iterator23.e(err);
+          _iterator25.e(err);
         } finally {
-          _iterator23.f();
+          _iterator25.f();
         }
         select.addEventListener("change", function () {
           api.prefs.update({
@@ -4188,11 +4287,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var startup = new Set(api.prefs.data.startup);
       var boot = document.createElement("div");
       boot.className = "settings-stack";
-      var _iterator24 = _createForOfIteratorHelper(api.packages.listInstalled()),
-        _step24;
+      var _iterator26 = _createForOfIteratorHelper(api.packages.listInstalled()),
+        _step26;
       try {
         var _loop7 = function _loop7() {
-          var pkg = _step24.value;
+          var pkg = _step26.value;
           if (pkg.id === "settings") return 1; // continue
           boot.append(row(pkg.title, switcher(startup.has(pkg.id), function (value) {
             var next = new Set(api.prefs.data.startup);
@@ -4203,21 +4302,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             show("apps");
           })));
         };
-        for (_iterator24.s(); !(_step24 = _iterator24.n()).done;) {
+        for (_iterator26.s(); !(_step26 = _iterator26.n()).done;) {
           if (_loop7()) continue;
         }
       } catch (err) {
-        _iterator24.e(err);
+        _iterator26.e(err);
       } finally {
-        _iterator24.f();
+        _iterator26.f();
       }
       page.append(card(boot));
       page.append(heading("Установленные приложения"));
-      var _iterator25 = _createForOfIteratorHelper(api.packages.listInstalled()),
-        _step25;
+      var _iterator27 = _createForOfIteratorHelper(api.packages.listInstalled()),
+        _step27;
       try {
         var _loop8 = function _loop8() {
-          var pkg = _step25.value;
+          var pkg = _step27.value;
           var actions = document.createElement("div");
           actions.className = "choice-row";
           actions.append(button("Открыть", "btn", function () {
@@ -4231,13 +4330,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           }
           page.append(card(row(pkg.title, actions)));
         };
-        for (_iterator25.s(); !(_step25 = _iterator25.n()).done;) {
+        for (_iterator27.s(); !(_step27 = _iterator27.n()).done;) {
           _loop8();
         }
       } catch (err) {
-        _iterator25.e(err);
+        _iterator27.e(err);
       } finally {
-        _iterator25.f();
+        _iterator27.f();
       }
     }
     function accountsPage(page, api) {
@@ -4328,18 +4427,37 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         dateStyle: "medium",
         timeStyle: "short"
       }).format(api.prefs.data.updateChecked) : "ещё не выполнялась";
-      page.append(card(row("Состояние", "У вас установлена последняя версия Grove OS"), row("Последняя проверка", checked), button("Проверить наличие обновлений", "btn primary", function () {
+      var local = api.native.version();
+      var code = api.native.codename ? api.native.codename() : "Betagrovic";
+      var recovery = api.native.recoveryVersion ? api.native.recoveryVersion() : "0";
+      var info = api.native.checkUpdates ? api.native.checkUpdates() : {
+        ok: false
+      };
+      var systemState = info && info.ok ? info.systemNewer ? "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 ".concat(info.remoteCodename || "", " ").concat(info.remote) : "Система актуальна" : "Проверка не удалась. Нужен Wi-Fi.";
+      var recoveryState = info && info.ok ? info.recoveryNewer ? "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E Recovery ".concat(info.recoveryRemote) : "Recovery актуален" : "Проверка Recovery не удалась.";
+      page.append(card(row("Версия системы", "".concat(code, " ").concat(local)), row("Версия Recovery", recovery), row("Система", systemState), row("Recovery", recoveryState), row("Последняя проверка", checked), button("Проверить обновления", "btn primary", function () {
         api.prefs.update({
           updateChecked: Date.now()
         });
-        api.notify("Центр обновления", "Последняя версия уже установлена.");
         show("update");
+      }), button("Обновить систему", info && info.systemNewer ? "btn primary" : "btn", function () {
+        if (!(info && info.systemNewer)) {
+          api.notify("Обновления ПО", "Новой версии системы нет.");
+          return;
+        }
+        api.native.startSystemUpdate();
+      }), button("Обновить Recovery", info && info.recoveryNewer ? "btn primary" : "btn", function () {
+        if (!(info && info.recoveryNewer)) {
+          api.notify("Обновления ПО", "Новой версии Recovery нет.");
+          return;
+        }
+        api.native.startRecoveryUpdate();
       })));
     }
     function aboutPage(page, api) {
       var mem = typeof navigator !== "undefined" && navigator.deviceMemory ? "".concat(navigator.deviceMemory, " \u0413\u0411") : "—";
       var platform = typeof navigator !== "undefined" ? navigator.platform || "—" : "—";
-      page.append(card(row("Имя устройства", "grove"), row("Выпуск", "Grove OS"), row("Версия", api.native.version()), row("Тип системы", api.native.isAndroid ? "Grove OS для Android" : "Grove OS"), row("Платформа", platform), row("Экран", "".concat(window.innerWidth, " \xD7 ").concat(window.innerHeight)), row("Память устройства", mem), row("Пользователь", api.prefs.data.displayName)));
+      page.append(card(row("Имя устройства", "grove"), row("Выпуск", "Grove OS"), row("Версия", "".concat(api.native.codename ? api.native.codename() : "Betagrovic", " ").concat(api.native.version())), row("Тип системы", api.native.isAndroid ? "Grove OS для Android" : "Grove OS"), row("Платформа", platform), row("Экран", "".concat(window.innerWidth, " \xD7 ").concat(window.innerHeight)), row("Память устройства", mem), row("Пользователь", api.prefs.data.displayName)));
     }
     function card() {
       var el = document.createElement("section");
@@ -4366,22 +4484,22 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function choice(values, current, onPick, format) {
       var wrap = document.createElement("div");
       wrap.className = "choice-row";
-      var _iterator26 = _createForOfIteratorHelper(values),
-        _step26;
+      var _iterator28 = _createForOfIteratorHelper(values),
+        _step28;
       try {
         var _loop9 = function _loop9() {
-          var value = _step26.value;
+          var value = _step28.value;
           wrap.append(button(format(value), value === current ? "btn primary" : "btn", function () {
             return onPick(value);
           }));
         };
-        for (_iterator26.s(); !(_step26 = _iterator26.n()).done;) {
+        for (_iterator28.s(); !(_step28 = _iterator28.n()).done;) {
           _loop9();
         }
       } catch (err) {
-        _iterator26.e(err);
+        _iterator28.e(err);
       } finally {
-        _iterator26.f();
+        _iterator28.f();
       }
       return wrap;
     }
@@ -4705,11 +4823,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           });
           crumbs.append(rootBtn);
           var built = "";
-          var _iterator27 = _createForOfIteratorHelper(parts),
-            _step27;
+          var _iterator29 = _createForOfIteratorHelper(parts),
+            _step29;
           try {
             var _loop0 = function _loop0() {
-              var part = _step27.value;
+              var part = _step29.value;
               built += "/".concat(part);
               var path = built;
               crumbs.append(button(part, "crumb", function () {
@@ -4718,13 +4836,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 _render();
               }));
             };
-            for (_iterator27.s(); !(_step27 = _iterator27.n()).done;) {
+            for (_iterator29.s(); !(_step29 = _iterator29.n()).done;) {
               _loop0();
             }
           } catch (err) {
-            _iterator27.e(err);
+            _iterator29.e(err);
           } finally {
-            _iterator27.f();
+            _iterator29.f();
           }
           var listed = api.fs.list(cwd);
           list.replaceChildren();
@@ -4749,11 +4867,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             list.append(up);
           }
           if (!rows.length) list.append(empty("Папка пуста. Импортируйте файлы с устройства или создайте папку."));
-          var _iterator28 = _createForOfIteratorHelper(rows),
-            _step28;
+          var _iterator30 = _createForOfIteratorHelper(rows),
+            _step30;
           try {
             var _loop1 = function _loop1() {
-              var entry = _step28.value;
+              var entry = _step30.value;
               var row = document.createElement("button");
               row.type = "button";
               row.className = "file-row".concat(selected === entry.name ? " selected" : "");
@@ -4779,13 +4897,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
               list.append(row);
             };
-            for (_iterator28.s(); !(_step28 = _iterator28.n()).done;) {
+            for (_iterator30.s(); !(_step30 = _iterator30.n()).done;) {
               _loop1();
             }
           } catch (err) {
-            _iterator28.e(err);
+            _iterator30.e(err);
           } finally {
-            _iterator28.f();
+            _iterator30.f();
           }
         };
         var off = api.fs.subscribe(_render);
@@ -5000,11 +5118,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             return !query || blob.includes(query);
           });
           if (!rows.length) list.append(empty("Ничего не найдено."));
-          var _iterator29 = _createForOfIteratorHelper(rows),
-            _step29;
+          var _iterator31 = _createForOfIteratorHelper(rows),
+            _step31;
           try {
             var _loop10 = function _loop10() {
-              var pkg = _step29.value;
+              var pkg = _step31.value;
               var card = document.createElement("article");
               card.className = "card";
               var text = document.createElement("div");
@@ -5043,13 +5161,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               card.append(tile(pkg.id, pkg), text, actions);
               list.append(card);
             };
-            for (_iterator29.s(); !(_step29 = _iterator29.n()).done;) {
+            for (_iterator31.s(); !(_step31 = _iterator31.n()).done;) {
               _loop10();
             }
           } catch (err) {
-            _iterator29.e(err);
+            _iterator31.e(err);
           } finally {
-            _iterator29.f();
+            _iterator31.f();
           }
         };
         search.addEventListener("input", render);
@@ -5079,22 +5197,22 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         recent.className = "recent";
         var paintRecent = function paintRecent() {
           recent.replaceChildren();
-          var _iterator30 = _createForOfIteratorHelper(api.prefs.data.recentUrls),
-            _step30;
+          var _iterator32 = _createForOfIteratorHelper(api.prefs.data.recentUrls),
+            _step32;
           try {
             var _loop11 = function _loop11() {
-              var url = _step30.value;
+              var url = _step32.value;
               recent.append(button(url, "linkish", function () {
                 return open(url);
               }));
             };
-            for (_iterator30.s(); !(_step30 = _iterator30.n()).done;) {
+            for (_iterator32.s(); !(_step32 = _iterator32.n()).done;) {
               _loop11();
             }
           } catch (err) {
-            _iterator30.e(err);
+            _iterator32.e(err);
           } finally {
-            _iterator30.f();
+            _iterator32.f();
           }
         };
         var open = function open(raw) {
@@ -5187,23 +5305,23 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             api.fs.writeText(path, "");
             open(basename(path));
           }));
-          var _iterator31 = _createForOfIteratorHelper(names()),
-            _step31;
+          var _iterator33 = _createForOfIteratorHelper(names()),
+            _step33;
           try {
             var _loop13 = function _loop13() {
-              var name = _step31.value;
+              var name = _step33.value;
               var item = button(name, "note-item".concat(name === current ? " selected" : ""), function () {
                 return open(name);
               });
               list.append(item);
             };
-            for (_iterator31.s(); !(_step31 = _iterator31.n()).done;) {
+            for (_iterator33.s(); !(_step33 = _iterator33.n()).done;) {
               _loop13();
             }
           } catch (err) {
-            _iterator31.e(err);
+            _iterator33.e(err);
           } finally {
-            _iterator31.f();
+            _iterator33.f();
           }
           if (!current && names()[0]) open(names()[0]);
         };
@@ -5459,11 +5577,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             row.append(label, button("Удалить", "btn", function () {
               var kept = [];
               var seen = 0;
-              var _iterator32 = _createForOfIteratorHelper(readEvents(api.fs)),
-                _step32;
+              var _iterator34 = _createForOfIteratorHelper(readEvents(api.fs)),
+                _step34;
               try {
-                for (_iterator32.s(); !(_step32 = _iterator32.n()).done;) {
-                  var item = _step32.value;
+                for (_iterator34.s(); !(_step34 = _iterator34.n()).done;) {
+                  var item = _step34.value;
                   if (item.date === selected && item.title === event.title && seen === eventIndex) {
                     seen += 1;
                     continue;
@@ -5472,9 +5590,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   kept.push(item);
                 }
               } catch (err) {
-                _iterator32.e(err);
+                _iterator34.e(err);
               } finally {
-                _iterator32.f();
+                _iterator34.f();
               }
               writeEvents(api.fs, kept);
               _render2();
@@ -5528,7 +5646,70 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           log.textContent += JSON.stringify(result, null, 2) + "\n";
           status.textContent = result.ok ? "\u0413\u043E\u0442\u043E\u0432\u043E: ".concat(result.path) : result.error || "Сборка не удалась";
         }));
-        container.append(bar, status, progress, log);
+        var beta = document.createElement("div");
+        beta.className = "set-card";
+        var betaTitle = document.createElement("h3");
+        betaTitle.textContent = "Запуск программ с Android · бета";
+        var betaNote = document.createElement("p");
+        betaNote.className = "muted";
+        betaNote.textContent = "Бета-функция. Можно открыть приложения, которые стояли на Android, вынести их на главный экран Grove OS и поставить APK с диска. Это может пойти не так: APK не предназначен для Grove OS.";
+        var list = document.createElement("div");
+        list.className = "android-app-list";
+        var paintAndroid = function paintAndroid() {
+          list.replaceChildren();
+          var apps = api.native && api.native.listAndroidApps ? api.native.listAndroidApps() : [];
+          if (api.packages && api.packages.setAndroidApps) api.packages.setAndroidApps(apps);
+          if (!apps.length) {
+            var _empty = document.createElement("p");
+            _empty.className = "muted";
+            _empty.textContent = "Приложения Android не найдены.";
+            list.append(_empty);
+            return;
+          }
+          var _iterator35 = _createForOfIteratorHelper(apps),
+            _step35;
+          try {
+            var _loop15 = function _loop15() {
+              var app = _step35.value;
+              var row = document.createElement("div");
+              row.className = "file-row";
+              var img = document.createElement("img");
+              img.src = app.icon || "";
+              img.alt = "";
+              img.width = 36;
+              img.height = 36;
+              var name = document.createElement("span");
+              name.className = "file-name";
+              name.textContent = app.title || app.package;
+              row.append(img, name);
+              row.addEventListener("click", function () {
+                if (!api.native.launchAndroidApp(app.package)) api.notify("Бета", "Приложение не запустилось.");
+              });
+              var pin = document.createElement("button");
+              pin.type = "button";
+              pin.className = "btn";
+              pin.textContent = "На экран";
+              pin.addEventListener("click", function (event) {
+                event.stopPropagation();
+                if (api.pinAndroid) api.pinAndroid(app.id);else api.notify("Бета", "Значок появится после возврата на главный экран.");
+              });
+              row.append(pin);
+              list.append(row);
+            };
+            for (_iterator35.s(); !(_step35 = _iterator35.n()).done;) {
+              _loop15();
+            }
+          } catch (err) {
+            _iterator35.e(err);
+          } finally {
+            _iterator35.f();
+          }
+        };
+        beta.append(betaTitle, betaNote, button("Обновить список Android", "btn", paintAndroid), button("Поставить APK с диска", "btn primary", function () {
+          if (api.native && api.native.pickApk) api.native.pickApk();else api.notify("Бета", "Выбор APK доступен на устройстве.");
+        }), list);
+        paintAndroid();
+        container.append(bar, status, progress, beta, log);
         window.grove = window.grove || {};
         var prev = window.grove.onZipPicked;
         window.grove.onZipPicked = function (path) {
@@ -5554,20 +5735,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           ram.set(Math.max(4, Math.min(100, Math.round(minutes / 240 * 100))));
           list.replaceChildren();
           if (!windows.length) list.append(empty("Нет открытых окон, кроме этого, если оно одно."));
-          var _iterator33 = _createForOfIteratorHelper(windows),
-            _step33;
+          var _iterator36 = _createForOfIteratorHelper(windows),
+            _step36;
           try {
-            for (_iterator33.s(); !(_step33 = _iterator33.n()).done;) {
-              var win = _step33.value;
+            for (_iterator36.s(); !(_step36 = _iterator36.n()).done;) {
+              var win = _step36.value;
               var row = document.createElement("div");
               row.className = "proc-row";
               row.textContent = "".concat(win.pid, "  ").concat(win.app, "  ").concat(win.title);
               list.append(row);
             }
           } catch (err) {
-            _iterator33.e(err);
+            _iterator36.e(err);
           } finally {
-            _iterator33.f();
+            _iterator36.f();
           }
         };
         tick();
@@ -5905,7 +6086,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var volumeHud = document.createElement("div");
       volumeHud.id = "volume-hud";
       volumeHud.hidden = true;
-      desktop.append(panel, workspace, dock, overview, quick, shade, context, toasts, volumeHud);
+      var shadeHandle = document.createElement("div");
+      shadeHandle.id = "shade-handle";
+      desktop.append(panel, workspace, dock, overview, quick, shade, shadeHandle, context, toasts, volumeHud);
+      if (native.listAndroidApps) packages.setAndroidApps(native.listAndroidApps());
       var windows = new Map();
       var seq = 0;
       var zTop = 10;
@@ -6079,11 +6263,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         try {
           fs.batch(function () {
             fs.mkdirp(payload.target || "/home/user/Imported");
-            var _iterator34 = _createForOfIteratorHelper(payload.entries || []),
-              _step34;
+            var _iterator37 = _createForOfIteratorHelper(payload.entries || []),
+              _step37;
             try {
-              for (_iterator34.s(); !(_step34 = _iterator34.n()).done;) {
-                var entry = _step34.value;
+              for (_iterator37.s(); !(_step37 = _iterator37.n()).done;) {
+                var entry = _step37.value;
                 if (!entry || !entry.path) continue;
                 if (entry.kind === "dir") fs.mkdirp(entry.path);else if (entry.fileName) {
                   fs.putSpecial(fs.uniquePath(entry.path), {
@@ -6096,9 +6280,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 }
               }
             } catch (err) {
-              _iterator34.e(err);
+              _iterator37.e(err);
             } finally {
-              _iterator34.f();
+              _iterator37.f();
             }
           });
         } catch (error) {
@@ -6161,7 +6345,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         },
         onZipPicked: function onZipPicked() {},
         onApkPicked: function onApkPicked(path) {
-          notify("APK", path);
+          showApkFile(path);
         },
         onResumeGrove: function onResumeGrove() {
           if (prefs.data.pin && !desktop.hidden) onLock();
@@ -6205,7 +6389,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       function _ingestFiles() {
         _ingestFiles = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee16(fileList, dir) {
-          var files, label, count, skipped, bytes, _iterator51, _step52, file, segments, folder, _iterator52, _step53, part, full, ext, text, id, _t11, _t12;
+          var files, label, count, skipped, bytes, _iterator54, _step55, file, segments, folder, _iterator55, _step56, part, full, ext, text, id, _t11, _t12;
           return _regenerator().w(function (_context16) {
             while (1) switch (_context16.p = _context16.n) {
               case 0:
@@ -6222,15 +6406,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 skipped = 0;
                 bytes = 0;
                 _context16.p = 2;
-                _iterator51 = _createForOfIteratorHelper(files);
+                _iterator54 = _createForOfIteratorHelper(files);
                 _context16.p = 3;
-                _iterator51.s();
+                _iterator54.s();
               case 4:
-                if ((_step52 = _iterator51.n()).done) {
+                if ((_step55 = _iterator54.n()).done) {
                   _context16.n = 12;
                   break;
                 }
-                file = _step52.value;
+                file = _step55.value;
                 if (label) label.textContent = "\u0427\u0442\u0435\u043D\u0438\u0435 ".concat(count + 1, " \u0438\u0437 ").concat(files.length);
                 if (!(file.size > 64 * 1024 * 1024 || bytes > 400 * 1024 * 1024)) {
                   _context16.n = 5;
@@ -6250,17 +6434,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               case 6:
                 folder = dir;
                 fs.mkdirp(folder);
-                _iterator52 = _createForOfIteratorHelper(segments.slice(0, -1));
+                _iterator55 = _createForOfIteratorHelper(segments.slice(0, -1));
                 try {
-                  for (_iterator52.s(); !(_step53 = _iterator52.n()).done;) {
-                    part = _step53.value;
+                  for (_iterator55.s(); !(_step56 = _iterator55.n()).done;) {
+                    part = _step56.value;
                     folder = join(folder, part);
                     fs.mkdirp(folder);
                   }
                 } catch (err) {
-                  _iterator52.e(err);
+                  _iterator55.e(err);
                 } finally {
-                  _iterator52.f();
+                  _iterator55.f();
                 }
                 full = fs.uniquePath(join(folder, segments[segments.length - 1]));
                 ext = segments[segments.length - 1].split(".").pop().toLowerCase();
@@ -6298,10 +6482,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               case 13:
                 _context16.p = 13;
                 _t11 = _context16.v;
-                _iterator51.e(_t11);
+                _iterator54.e(_t11);
               case 14:
                 _context16.p = 14;
-                _iterator51.f();
+                _iterator54.f();
                 return _context16.f(14);
               case 15:
                 _context16.n = 17;
@@ -6694,16 +6878,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       function _showApkFile() {
         _showApkFile = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee22(path) {
-          var node, bytes, _t21;
+          var info, bytes, _t21;
           return _regenerator().w(function (_context22) {
             while (1) switch (_context22.p = _context22.n) {
               case 0:
-                node = fs.stat(path);
-                if (!(node && node.encoding === "native" && node.fileName && native.isAndroid)) {
+                if (!(native.isAndroid && native.inspectApk)) {
                   _context22.n = 1;
                   break;
                 }
-                native.inspectImport(node.fileName);
+                info = native.inspectApk(path);
+                showApkDialog({
+                  ok: !!info.ok,
+                  error: info.error,
+                  label: info.title || basename(path),
+                  package: info.package || "",
+                  version: info.version || "",
+                  path: path,
+                  local: false,
+                  beta: true
+                });
                 return _context22.a(2);
               case 1:
                 bytes = null;
@@ -6768,20 +6961,27 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         heading.textContent = info.ok ? info.label : "APK";
         var text = document.createElement("p");
         if (!info.ok) text.textContent = info.error || "Пакет прочитать не удалось.";else if (info.local) {
-          text.textContent = "\u0410\u0440\u0445\u0438\u0432 Android: AndroidManifest.xml \u0438 classes.dex, \u0444\u0430\u0439\u043B\u043E\u0432 \u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0430\u0440\u0445\u0438\u0432\u0430: ".concat(info.files, ". \u041D\u0430 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435 Grove \u0447\u0438\u0442\u0430\u0435\u0442 \u044D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u0438 \u043D\u0435 \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u0435\u0433\u043E. \u0420\u0430\u0431\u043E\u0447\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430 \u0441\u0442\u0430\u0432\u0438\u0442\u0441\u044F \u0438\u0437 \u0444\u0430\u0439\u043B\u0430 .gapp: \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043F\u0430\u043F\u043A\u0443 \xAB\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0449\u0438\u043A\u0438\xBB, \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043F\u0430\u043A\u0435\u0442 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\xBB. \u0422\u043E \u0436\u0435 \u0432 \u0446\u0435\u043D\u0442\u0440\u0435 \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C \u2014 \xAB\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0444\u0430\u0439\u043B\xBB \u0438\u043B\u0438 \xAB\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0441\u0430\u0439\u0442\xBB. \u0412 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u0435: help install.");
+          text.textContent = "\u0410\u0440\u0445\u0438\u0432 Android: AndroidManifest.xml \u0438 classes.dex, \u0444\u0430\u0439\u043B\u043E\u0432 \u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0430\u0440\u0445\u0438\u0432\u0430: ".concat(info.files, ". \u042D\u0442\u043E \u0431\u0435\u0442\u0430-\u0444\u0443\u043D\u043A\u0446\u0438\u044F. APK \u043D\u0435 \u043F\u0440\u0435\u0434\u043D\u0430\u0437\u043D\u0430\u0447\u0435\u043D \u0434\u043B\u044F Grove OS, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043C\u043E\u0436\u0435\u0442 \u043F\u043E\u0439\u0442\u0438 \u043D\u0435 \u0442\u0430\u043A.");
         } else {
           var version = info.version ? ", \u0432\u0435\u0440\u0441\u0438\u044F ".concat(info.version) : "";
-          text.textContent = "".concat(info.package).concat(version, ". \u041F\u0430\u043A\u0435\u0442 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D Android. \u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043A\u0440\u043E\u0435\u0442 \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u044B\u0439 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0449\u0438\u043A: \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435 \u0440\u044F\u0434\u043E\u043C \u0441 Grove OS \u0438 \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0441\u044F \u043A\u0430\u043A \u043E\u0431\u044B\u0447\u043D\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430. \u0412 \u043E\u043A\u043D\u043E Grove \u043E\u043D\u043E \u043D\u0435 \u0432\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044F.");
+          text.textContent = "".concat(info.label || info.package).concat(version, ". \u0411\u0435\u0442\u0430: \u0432\u044B \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0445\u043E\u0442\u0438\u0442\u0435 \u043F\u043E\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435, \u043A\u043E\u0442\u043E\u0440\u043E\u0435 \u043D\u0435\u0441\u043E\u0432\u043C\u0435\u0441\u0442\u0438\u043C\u043E \u0441 \u0434\u0430\u043D\u043D\u043E\u0439 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u043E\u043D\u043D\u043E\u0439 \u0441\u0438\u0441\u0442\u0435\u043C\u043E\u0439? Grove OS \u043C\u043E\u0436\u0435\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0435\u0433\u043E \u043D\u0435 \u0442\u0430\u043A, \u043A\u0430\u043A Android.");
         }
         var row = document.createElement("div");
         row.className = "row end";
-        row.append(modalButton("Закрыть", "btn", function () {
+        row.append(modalButton("Нет", "btn", function () {
           return closeModal(back);
         }));
-        if (info.ok && !info.local && native.isAndroid) {
-          row.append(modalButton("Установить на устройство", "btn primary", function () {
-            native.installStagedApk();
+        if (info.ok && native.isAndroid && (info.path || !info.local)) {
+          row.append(modalButton("Да", "btn primary", function () {
+            if (info.path) native.installApk(info.path);else native.installStagedApk();
             closeModal(back);
+            notify("Бета", "Открыт установщик Android. После установки приложение можно вынести на главный экран.");
+            setTimeout(function () {
+              if (native.listAndroidApps) packages.setAndroidApps(native.listAndroidApps());
+              if (info.package) addDesktop("android:" + info.package);
+              renderDesktop();
+              renderDock();
+            }, 4000);
           }));
         }
         box.append(heading, text, row);
@@ -7024,17 +7224,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       function showDesk(index) {
         currentDesk = Math.max(0, Math.min(deskCount - 1, index));
         activeId = 0;
-        var _iterator35 = _createForOfIteratorHelper(windows.values()),
-          _step35;
+        var _iterator38 = _createForOfIteratorHelper(windows.values()),
+          _step38;
         try {
-          for (_iterator35.s(); !(_step35 = _iterator35.n()).done;) {
-            var win = _step35.value;
+          for (_iterator38.s(); !(_step38 = _iterator38.n()).done;) {
+            var win = _step38.value;
             place(win);
           }
         } catch (err) {
-          _iterator35.e(err);
+          _iterator38.e(err);
         } finally {
-          _iterator35.f();
+          _iterator38.f();
         }
         renderDesks();
         renderDock();
@@ -7045,17 +7245,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         win.min = false;
         win.z = ++zTop;
         activeId = id;
-        var _iterator36 = _createForOfIteratorHelper(windows.values()),
-          _step36;
+        var _iterator39 = _createForOfIteratorHelper(windows.values()),
+          _step39;
         try {
-          for (_iterator36.s(); !(_step36 = _iterator36.n()).done;) {
-            var item = _step36.value;
+          for (_iterator39.s(); !(_step39 = _iterator39.n()).done;) {
+            var item = _step39.value;
             item.el.classList.toggle("active", item.id === id);
           }
         } catch (err) {
-          _iterator36.e(err);
+          _iterator39.e(err);
         } finally {
-          _iterator36.f();
+          _iterator39.f();
         }
         place(win);
         renderDock();
@@ -7197,6 +7397,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           pickApk: function pickApk() {
             chooseApk();
           },
+          pinAndroid: function pinAndroid(id) {
+            if (native.listAndroidApps) packages.setAndroidApps(native.listAndroidApps());
+            addDesktop(id);
+            renderDesktop();
+            notify("Бета", "Приложение Android вынесено на главный экран.");
+          },
           showApkBytes: function showApkBytes(bytes, name) {
             showApkParsed(bytes, name);
           },
@@ -7303,9 +7509,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         focus(id);
       }
       function launch(id, args) {
-        if (!packages.isInstalled(id)) {
+        if (String(id).indexOf("android:") === 0) {
           var pkg = packages.get(id);
-          notify("Нет в системе", pkg ? "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \xAB".concat(pkg.title, "\xBB: apt install ").concat(pkg.names[0]) : "Неизвестное приложение");
+          if (!pkg || !native.launchAndroidApp(pkg.package)) notify("Бета", "Приложение Android не запустилось.");
+          return;
+        }
+        if (!packages.isInstalled(id)) {
+          var _pkg = packages.get(id);
+          notify("Нет в системе", _pkg ? "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \xAB".concat(_pkg.title, "\xBB: apt install ").concat(_pkg.names[0]) : "Неизвестное приложение");
           if (id !== "software" && packages.isInstalled("software")) launch("software");
           return;
         }
@@ -7375,11 +7586,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       function showMenu(x, y, items) {
         context.replaceChildren();
         var rows = 0;
-        var _iterator37 = _createForOfIteratorHelper(items),
-          _step37;
+        var _iterator40 = _createForOfIteratorHelper(items),
+          _step40;
         try {
-          var _loop15 = function _loop15() {
-              var item = _step37.value;
+          var _loop16 = function _loop16() {
+              var item = _step40.value;
               if (!item) return 0; // continue
               if (item.sep) {
                 var rule = document.createElement("div");
@@ -7398,14 +7609,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               context.append(entry);
             },
             _ret;
-          for (_iterator37.s(); !(_step37 = _iterator37.n()).done;) {
-            _ret = _loop15();
+          for (_iterator40.s(); !(_step40 = _iterator40.n()).done;) {
+            _ret = _loop16();
             if (_ret === 0) continue;
           }
         } catch (err) {
-          _iterator37.e(err);
+          _iterator40.e(err);
         } finally {
-          _iterator37.f();
+          _iterator40.f();
         }
         context.hidden = false;
         var width = 268;
@@ -7439,7 +7650,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             return removeDesktop(id);
           }
         } : {
-          label: "Вынести на рабочий стол",
+          label: "Вынести на главный экран",
           action: function action() {
             return addDesktop(id);
           }
@@ -7464,11 +7675,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }, {
           sep: true
         }];
-        var _iterator38 = _createForOfIteratorHelper(packages.listInstalled()),
-          _step38;
+        var _iterator41 = _createForOfIteratorHelper(packages.listInstalled()),
+          _step41;
         try {
-          var _loop16 = function _loop16() {
-            var pkg = _step38.value;
+          var _loop17 = function _loop17() {
+            var pkg = _step41.value;
             if (onDesktop(pkg.id)) return 1; // continue
             items.push({
               label: "\u041D\u0430 \u0441\u0442\u043E\u043B: ".concat(pkg.title),
@@ -7477,13 +7688,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               }
             });
           };
-          for (_iterator38.s(); !(_step38 = _iterator38.n()).done;) {
-            if (_loop16()) continue;
+          for (_iterator41.s(); !(_step41 = _iterator41.n()).done;) {
+            if (_loop17()) continue;
           }
         } catch (err) {
-          _iterator38.e(err);
+          _iterator41.e(err);
         } finally {
-          _iterator38.f();
+          _iterator41.f();
         }
         items.push({
           sep: true
@@ -7503,17 +7714,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           return packages.get(id);
         });
         var running = [];
-        var _iterator39 = _createForOfIteratorHelper(windows.values()),
-          _step39;
+        var _iterator42 = _createForOfIteratorHelper(windows.values()),
+          _step42;
         try {
-          for (_iterator39.s(); !(_step39 = _iterator39.n()).done;) {
-            var win = _step39.value;
+          for (_iterator42.s(); !(_step42 = _iterator42.n()).done;) {
+            var win = _step42.value;
             if (!pinnedShown.includes(win.appId) && packages.get(win.appId) && !running.includes(win.appId)) running.push(win.appId);
           }
         } catch (err) {
-          _iterator39.e(err);
+          _iterator42.e(err);
         } finally {
-          _iterator39.f();
+          _iterator42.f();
         }
         dockInner.replaceChildren();
         var placeButton = function placeButton(id, pinnedSlot) {
@@ -7559,17 +7770,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           });
           dockInner.append(btn);
         };
-        var _iterator40 = _createForOfIteratorHelper(pinnedShown),
-          _step40;
+        var _iterator43 = _createForOfIteratorHelper(pinnedShown),
+          _step43;
         try {
-          for (_iterator40.s(); !(_step40 = _iterator40.n()).done;) {
-            var _id = _step40.value;
+          for (_iterator43.s(); !(_step43 = _iterator43.n()).done;) {
+            var _id = _step43.value;
             placeButton(_id, true);
           }
         } catch (err) {
-          _iterator40.e(err);
+          _iterator43.e(err);
         } finally {
-          _iterator40.f();
+          _iterator43.f();
         }
         if (pinnedShown.length && running.length) {
           var sep = document.createElement("i");
@@ -7651,32 +7862,32 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         });
         visibleIds.splice(Math.max(0, Math.min(best, visibleIds.length)), 0, id);
         var result = visibleIds.slice();
-        var _iterator41 = _createForOfIteratorHelper(current),
-          _step41;
+        var _iterator44 = _createForOfIteratorHelper(current),
+          _step44;
         try {
-          for (_iterator41.s(); !(_step41 = _iterator41.n()).done;) {
-            var hiddenId = _step41.value;
+          for (_iterator44.s(); !(_step44 = _iterator44.n()).done;) {
+            var hiddenId = _step44.value;
             if (packages.isInstalled(hiddenId) || hiddenId === id || result.includes(hiddenId)) continue;
             var insertAt = 0;
-            var _iterator42 = _createForOfIteratorHelper(current.slice(0, current.indexOf(hiddenId))),
-              _step42;
+            var _iterator45 = _createForOfIteratorHelper(current.slice(0, current.indexOf(hiddenId))),
+              _step45;
             try {
-              for (_iterator42.s(); !(_step42 = _iterator42.n()).done;) {
-                var prev = _step42.value;
+              for (_iterator45.s(); !(_step45 = _iterator45.n()).done;) {
+                var prev = _step45.value;
                 var at = result.indexOf(prev);
                 if (at >= 0) insertAt = at + 1;
               }
             } catch (err) {
-              _iterator42.e(err);
+              _iterator45.e(err);
             } finally {
-              _iterator42.f();
+              _iterator45.f();
             }
             result.splice(insertAt, 0, hiddenId);
           }
         } catch (err) {
-          _iterator41.e(err);
+          _iterator44.e(err);
         } finally {
-          _iterator41.f();
+          _iterator44.f();
         }
         prefs.update({
           pinned: result
@@ -7686,11 +7897,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         iconsLayer.replaceChildren();
         var maxX = Math.max(0, workspace.clientWidth - 92);
         var maxY = Math.max(0, workspace.clientHeight - 104);
-        var _iterator43 = _createForOfIteratorHelper(deskList()),
-          _step43;
+        var _iterator46 = _createForOfIteratorHelper(deskList()),
+          _step46;
         try {
-          for (_iterator43.s(); !(_step43 = _iterator43.n()).done;) {
-            var item = _step43.value;
+          for (_iterator46.s(); !(_step46 = _iterator46.n()).done;) {
+            var item = _step46.value;
             var pkg = packages.get(item.id);
             if (!pkg) continue;
             var btn = document.createElement("button");
@@ -7713,9 +7924,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             iconsLayer.append(btn);
           }
         } catch (err) {
-          _iterator43.e(err);
+          _iterator46.e(err);
         } finally {
-          _iterator43.f();
+          _iterator46.f();
         }
       }
       function bindDeskIcon(btn, item) {
@@ -7730,17 +7941,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           if (event.button !== 0) return;
           event.stopPropagation();
           selectedId = item.id;
-          var _iterator44 = _createForOfIteratorHelper(iconsLayer.querySelectorAll(".desk-icon")),
-            _step44;
+          var _iterator47 = _createForOfIteratorHelper(iconsLayer.querySelectorAll(".desk-icon")),
+            _step47;
           try {
-            for (_iterator44.s(); !(_step44 = _iterator44.n()).done;) {
-              var el = _step44.value;
+            for (_iterator47.s(); !(_step47 = _iterator47.n()).done;) {
+              var el = _step47.value;
               el.classList.toggle("selected", el === btn);
             }
           } catch (err) {
-            _iterator44.e(err);
+            _iterator47.e(err);
           } finally {
-            _iterator44.f();
+            _iterator47.f();
           }
           startX = event.clientX;
           startY = event.clientY;
@@ -7830,11 +8041,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             className: "empty",
             textContent: "Ничего не найдено."
           }));
-          var _iterator45 = _createForOfIteratorHelper(rows),
-            _step45;
+          var _iterator48 = _createForOfIteratorHelper(rows),
+            _step48;
           try {
-            var _loop17 = function _loop17() {
-              var pkg = _step45.value;
+            var _loop18 = function _loop18() {
+              var pkg = _step48.value;
               var btn = document.createElement("button");
               btn.type = "button";
               btn.className = "app-tile";
@@ -7854,13 +8065,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
               grid.append(btn);
             };
-            for (_iterator45.s(); !(_step45 = _iterator45.n()).done;) {
-              _loop17();
+            for (_iterator48.s(); !(_step48 = _iterator48.n()).done;) {
+              _loop18();
             }
           } catch (err) {
-            _iterator45.e(err);
+            _iterator48.e(err);
           } finally {
-            _iterator45.f();
+            _iterator48.f();
           }
         };
         search.addEventListener("input", fill);
@@ -7951,13 +8162,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         walls.append(button("Из памяти", "btn", function () {
           return native.pickWallpaper && native.pickWallpaper();
         }));
-        var _iterator46 = _createForOfIteratorHelper(WALLPAPERS),
-          _step46;
+        var _iterator49 = _createForOfIteratorHelper(WALLPAPERS),
+          _step49;
         try {
-          var _loop18 = function _loop18() {
-            var _step46$value = _slicedToArray(_step46.value, 2),
-              value = _step46$value[0],
-              label = _step46$value[1];
+          var _loop19 = function _loop19() {
+            var _step49$value = _slicedToArray(_step49.value, 2),
+              value = _step49$value[0],
+              label = _step49$value[1];
             var sw = document.createElement("button");
             sw.type = "button";
             sw.className = "swatch wp-".concat(value);
@@ -7970,13 +8181,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             });
             walls.append(sw);
           };
-          for (_iterator46.s(); !(_step46 = _iterator46.n()).done;) {
-            _loop18();
+          for (_iterator49.s(); !(_step49 = _iterator49.n()).done;) {
+            _loop19();
           }
         } catch (err) {
-          _iterator46.e(err);
+          _iterator49.e(err);
         } finally {
-          _iterator46.f();
+          _iterator49.f();
         }
         var volumeLabel = document.createElement("label");
         volumeLabel.className = "volume";
@@ -8004,23 +8215,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           onLock();
         }), button("Перезагрузка", function () {
           return location.reload();
+        }), button("Recovery", function () {
+          return native.reboot(true);
         }));
         quick.append(title, themes, walls, volumeLabel, actions);
         quick._sync = function () {
           var _prefs$data$volume2;
           dark.classList.toggle("primary", prefs.data.theme !== "light");
           light.classList.toggle("primary", prefs.data.theme === "light");
-          var _iterator47 = _createForOfIteratorHelper(walls.children),
-            _step47;
+          var _iterator50 = _createForOfIteratorHelper(walls.children),
+            _step50;
           try {
-            for (_iterator47.s(); !(_step47 = _iterator47.n()).done;) {
-              var sw = _step47.value;
+            for (_iterator50.s(); !(_step50 = _iterator50.n()).done;) {
+              var sw = _step50.value;
               sw.classList.toggle("selected", sw.dataset.wall === prefs.data.wallpaper);
             }
           } catch (err) {
-            _iterator47.e(err);
+            _iterator50.e(err);
           } finally {
-            _iterator47.f();
+            _iterator50.f();
           }
           if (document.activeElement !== slider) slider.value = String((_prefs$data$volume2 = prefs.data.volume) !== null && _prefs$data$volume2 !== void 0 ? _prefs$data$volume2 : 60);
         };
@@ -8067,7 +8280,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       panel.append(logoBtn, deskSwitch, clockBtn);
       function renderDesks() {
         deskSwitch.replaceChildren();
-        var _loop19 = function _loop19(index) {
+        var _loop20 = function _loop20(index) {
           var dot = document.createElement("button");
           dot.type = "button";
           dot.className = index === currentDesk ? "desk-dot on" : "desk-dot";
@@ -8079,7 +8292,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           deskSwitch.append(dot);
         };
         for (var index = 0; index < deskCount; index += 1) {
-          _loop19(index);
+          _loop20(index);
         }
       }
       renderDesks();
@@ -8122,11 +8335,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         renderDesktop();
       });
       window.addEventListener("resize", function () {
-        var _iterator48 = _createForOfIteratorHelper(windows.values()),
-          _step48;
+        var _iterator51 = _createForOfIteratorHelper(windows.values()),
+          _step51;
         try {
-          for (_iterator48.s(); !(_step48 = _iterator48.n()).done;) {
-            var win = _step48.value;
+          for (_iterator51.s(); !(_step51 = _iterator51.n()).done;) {
+            var win = _step51.value;
             if (win.max) {
               win.w = workspace.clientWidth;
               win.h = workspace.clientHeight;
@@ -8134,9 +8347,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             } else if (win.snap) snap(win, win.snap);
           }
         } catch (err) {
-          _iterator48.e(err);
+          _iterator51.e(err);
         } finally {
-          _iterator48.f();
+          _iterator51.f();
         }
         paintStatus();
         renderDesktop();
@@ -8148,34 +8361,62 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
       var hold = 0;
       var shadeStart = null;
+      function openShade() {
+        shade.hidden = false;
+        buildShade();
+        shadeStart = null;
+      }
+      function shadeDown(y) {
+        shadeStart = y <= 56 ? y : null;
+      }
+      function shadeMove(y) {
+        if (shadeStart == null) return;
+        if (y - shadeStart > 22) openShade();
+      }
       document.addEventListener("pointerdown", function (event) {
-        if (event.clientY <= 20) shadeStart = {
-          y: event.clientY,
-          x: event.clientX
-        };else shadeStart = null;
+        return shadeDown(event.clientY);
       });
       document.addEventListener("pointermove", function (event) {
-        if (!shadeStart) return;
-        if (event.clientY - shadeStart.y > 36) {
-          shade.hidden = false;
-          buildShade();
-          shadeStart = null;
-        }
+        return shadeMove(event.clientY);
       });
+      document.addEventListener("touchstart", function (event) {
+        var t = event.touches && event.touches[0];
+        if (t) shadeDown(t.clientY);
+      }, true);
+      document.addEventListener("touchmove", function (event) {
+        var t = event.touches && event.touches[0];
+        if (t) shadeMove(t.clientY);
+      }, true);
+      shadeHandle.addEventListener("click", openShade);
+      var lastOrient = "".concat(window.innerWidth, "x").concat(window.innerHeight);
+      function onOrient() {
+        var now = "".concat(window.innerWidth, "x").concat(window.innerHeight);
+        if (now === lastOrient) {
+          renderDesktop();
+          return;
+        }
+        lastOrient = now;
+        arrangeDesktop();
+        renderDesktop();
+        renderDock();
+      }
+      window.addEventListener("resize", onOrient);
+      window.grove = window.grove || {};
+      window.grove.onOrientation = onOrient;
       workspace.addEventListener("pointerdown", function (event) {
         if (event.target.closest(".window, .desk-icon")) return;
         selectedId = "";
-        var _iterator49 = _createForOfIteratorHelper(iconsLayer.querySelectorAll(".desk-icon.selected")),
-          _step49;
+        var _iterator52 = _createForOfIteratorHelper(iconsLayer.querySelectorAll(".desk-icon.selected")),
+          _step52;
         try {
-          for (_iterator49.s(); !(_step49 = _iterator49.n()).done;) {
-            var el = _step49.value;
+          for (_iterator52.s(); !(_step52 = _iterator52.n()).done;) {
+            var el = _step52.value;
             el.classList.remove("selected");
           }
         } catch (err) {
-          _iterator49.e(err);
+          _iterator52.e(err);
         } finally {
-          _iterator49.f();
+          _iterator52.f();
         }
         hold = setTimeout(function () {
           return showDesktopMenu(event.clientX, event.clientY);
@@ -8203,8 +8444,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             var index = _list.findIndex(function (win) {
               return win.id === activeId;
             });
-            var _step50 = event.shiftKey ? -1 : 1;
-            var next = _list[(index + _step50 + _list.length) % _list.length];
+            var _step53 = event.shiftKey ? -1 : 1;
+            var next = _list[(index + _step53 + _list.length) % _list.length];
             focus(next.id);
           }
           return;
@@ -8305,17 +8546,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           seenInstallers: true
         });
       }
-      var _iterator50 = _createForOfIteratorHelper(prefs.data.startup || []),
-        _step51;
+      var _iterator53 = _createForOfIteratorHelper(prefs.data.startup || []),
+        _step54;
       try {
-        for (_iterator50.s(); !(_step51 = _iterator50.n()).done;) {
-          var id = _step51.value;
+        for (_iterator53.s(); !(_step54 = _iterator53.n()).done;) {
+          var id = _step54.value;
           if (packages.isInstalled(id)) launch(id);
         }
       } catch (err) {
-        _iterator50.e(err);
+        _iterator53.e(err);
       } finally {
-        _iterator50.f();
+        _iterator53.f();
       }
       function newerVersion(remote, local) {
         var a = String(remote || "0").split(".").map(function (n) {
@@ -8335,90 +8576,121 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       function _offerSystemUpdate() {
         _offerSystemUpdate = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee24() {
-          var urls, info, _i18, _urls3, url, body, yes, dest, saved, hash, _t22;
+          var _info, system, _yes, urls, info, _i18, _urls3, url, body, yes, dest, saved, hash, _t22;
           return _regenerator().w(function (_context24) {
             while (1) switch (_context24.p = _context24.n) {
               case 0:
-                if (!(!native || !native.httpGet)) {
+                if (!(window.Android && Android.nativeUpdatePrompt)) {
                   _context24.n = 1;
                   break;
                 }
                 return _context24.a(2);
               case 1:
-                urls = ["https://vmrcompany.github.io/grove-os/version.json", "http://vmrcompany.github.io/grove-os/version.json", "https://grove-os.mineholde.pro/version.json"];
-                info = null;
-                _i18 = 0, _urls3 = urls;
-              case 2:
-                if (!(_i18 < _urls3.length)) {
-                  _context24.n = 7;
-                  break;
-                }
-                url = _urls3[_i18];
-                _context24.p = 3;
-                body = native.httpGet(url);
-                if (!body) {
+                if (!native.checkUpdates) {
                   _context24.n = 4;
                   break;
                 }
-                info = JSON.parse(body);
-                return _context24.a(3, 7);
-              case 4:
-                _context24.n = 6;
-                break;
-              case 5:
-                _context24.p = 5;
-                _t22 = _context24.v;
-              case 6:
-                _i18++;
+                _info = native.checkUpdates();
+                if (!(_info && _info.ok && (_info.systemNewer || _info.recoveryNewer))) {
+                  _context24.n = 3;
+                  break;
+                }
+                system = !!_info.systemNewer;
                 _context24.n = 2;
-                break;
-              case 7:
-                if (!(!info || !newerVersion(info.version, native.version()))) {
+                return ask({
+                  title: system ? "Обновите систему" : "Обновите Recovery",
+                  text: system ? "\u0412\u044B\u0448\u043B\u0430 ".concat(_info.remoteCodename || "", " ").concat(_info.remote, ". \u0421\u0435\u0439\u0447\u0430\u0441 ").concat(_info.local, ".") : "\u0412\u044B\u0448\u043B\u043E Recovery ".concat(_info.recoveryRemote, ". \u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043D\u0435 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0441\u044F."),
+                  ok: "Обновить",
+                  cancel: "Позже"
+                });
+              case 2:
+                _yes = _context24.v;
+                if (_yes) {
+                  if (system) native.startSystemUpdate();else native.startRecoveryUpdate();
+                }
+              case 3:
+                return _context24.a(2);
+              case 4:
+                if (!(!native || !native.httpGet)) {
+                  _context24.n = 5;
+                  break;
+                }
+                return _context24.a(2);
+              case 5:
+                urls = ["https://vmrcompany.github.io/grove-os/version.json", "http://vmrcompany.github.io/grove-os/version.json", "https://grove-os.mineholde.pro/version.json"];
+                info = null;
+                _i18 = 0, _urls3 = urls;
+              case 6:
+                if (!(_i18 < _urls3.length)) {
+                  _context24.n = 11;
+                  break;
+                }
+                url = _urls3[_i18];
+                _context24.p = 7;
+                body = native.httpGet(url);
+                if (!body) {
                   _context24.n = 8;
                   break;
                 }
-                return _context24.a(2);
+                info = JSON.parse(String(body).replace(/^\uFEFF/, ""));
+                return _context24.a(3, 11);
               case 8:
-                _context24.n = 9;
-                return ask({
-                  title: "Обновить Grove OS?",
-                  text: "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u0435\u0440\u0441\u0438\u044F ".concat(info.version, ". \u0421\u0435\u0439\u0447\u0430\u0441 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0430 ").concat(native.version(), ". ").concat(info.changelog || ""),
-                  ok: "Установить",
-                  cancel: "Позже"
-                });
+                _context24.n = 10;
+                break;
               case 9:
-                yes = _context24.v;
-                if (yes) {
-                  _context24.n = 10;
+                _context24.p = 9;
+                _t22 = _context24.v;
+              case 10:
+                _i18++;
+                _context24.n = 6;
+                break;
+              case 11:
+                if (!(!info || !newerVersion(info.version, native.version()))) {
+                  _context24.n = 12;
                   break;
                 }
                 return _context24.a(2);
-              case 10:
+              case 12:
+                _context24.n = 13;
+                return ask({
+                  title: "Версия устарела",
+                  text: "\u0412\u0430\u0448\u0430 \u0432\u0435\u0440\u0441\u0438\u044F Grove OS \u0443\u0441\u0442\u0430\u0440\u0435\u043B\u0430. \u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u043D\u043E\u0432\u0443\u044E. \u0421\u0435\u0439\u0447\u0430\u0441 ".concat(native.version(), ", \u043D\u0430 \u0441\u0430\u0439\u0442\u0435 ").concat(info.version, ". ").concat(info.changelog || ""),
+                  ok: "Установить",
+                  cancel: "Позже"
+                });
+              case 13:
+                yes = _context24.v;
+                if (yes) {
+                  _context24.n = 14;
+                  break;
+                }
+                return _context24.a(2);
+              case 14:
                 notify("Обновление", "Скачиваю новую версию Grove OS…");
                 dest = "/internal/GroveOS/update.apk";
                 native.mkdir("/internal/GroveOS");
                 saved = info.apk_url ? native.httpDownload(info.apk_url, dest) : "";
                 if (saved) {
-                  _context24.n = 11;
+                  _context24.n = 15;
                   break;
                 }
                 notify("Обновление", "Не удалось скачать APK. Проверьте Wi-Fi.");
                 return _context24.a(2);
-              case 11:
+              case 15:
                 hash = native.sha256File(dest);
                 if (!(info.sha256 && hash && info.sha256.toLowerCase() !== hash.toLowerCase())) {
-                  _context24.n = 12;
+                  _context24.n = 16;
                   break;
                 }
                 notify("Обновление", "Контрольная сумма не совпала.");
                 return _context24.a(2);
-              case 12:
+              case 16:
                 notify("Обновление", "Устанавливаю и перезагружаю устройство.");
                 native.installSystemUpdate(dest);
-              case 13:
+              case 17:
                 return _context24.a(2);
             }
-          }, _callee24, null, [[3, 5]]);
+          }, _callee24, null, [[7, 9]]);
         }));
         return _offerSystemUpdate.apply(this, arguments);
       }
@@ -8533,16 +8805,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       mark.src = "icons/logo.png";
       mark.alt = "Grove OS";
       boot.append(mark, pre);
-      var lines = ["Grove OS 2.2", "запуск рабочего стола", "", "[  ок  ] сессия", "[  ок  ] файлы", "[  ок  ] приложения", "", "Нажмите, чтобы продолжить"];
+      var lines = ["Grove OS 2.3 Betagrovic", "запуск системы", "", "[  ок  ] сессия", "[  ок  ] файлы", "[  ок  ] приложения", "", "Нажмите, чтобы продолжить"];
       var index = 0;
       var timer = 0;
-      var _step54 = function step() {
+      var _step57 = function step() {
         if (index >= lines.length) return;
         pre.textContent += "".concat(index ? "\n" : "").concat(lines[index]);
         index += 1;
-        timer = setTimeout(_step54, 140);
+        timer = setTimeout(_step57, 140);
       };
-      timer = setTimeout(_step54, 160);
+      timer = setTimeout(_step57, 160);
       var finish = function finish() {
         if (booted) return;
         booted = true;
@@ -8552,7 +8824,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
       boot.addEventListener("click", finish);
       window.addEventListener("keydown", finish, false);
-      setTimeout(finish, 2400);
+      setTimeout(finish, 1200);
     }
     runBoot();
   })();
