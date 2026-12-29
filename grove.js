@@ -2403,7 +2403,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       updateChecked: 0
     };
     function allowedAppId(id) {
-      return typeof id === "string" && (APP_SET.has(id) || /^[a-z][a-z0-9-]{0,40}$/.test(id));
+      return typeof id === "string" && (APP_SET.has(id) || /^[a-z][a-z0-9._:-]{0,80}$/.test(id));
     }
     function cleanPinned(list) {
       if (!Array.isArray(list)) return null;
@@ -2613,9 +2613,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         isAndroid: isAndroid,
         version: function version() {
           try {
-            return isAndroid ? android.getVersion() : "2.3.0";
+            return isAndroid ? android.getVersion() : "2.3.1";
           } catch (_err) {
-            return "2.3.0";
+            return "2.3.1";
           }
         },
         codename: function codename() {
@@ -6575,6 +6575,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         native.clearImports();
         deleteBlobDatabase();
         localStorage.clear();
+        if (native.isAndroid) {
+          native.writeText("/internal/GroveOS/state/grove.prefs.v1.json", "");
+          native.writeText("/internal/GroveOS/state/grove.packages.v1.json", "");
+          native.writeText("/internal/GroveOS/state/grove.fs.v1.json", "");
+        }
         location.reload();
       }
       function extOf(path) {
@@ -8335,24 +8340,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         renderDesktop();
       });
       window.addEventListener("resize", function () {
-        var _iterator51 = _createForOfIteratorHelper(windows.values()),
-          _step51;
-        try {
-          for (_iterator51.s(); !(_step51 = _iterator51.n()).done;) {
-            var win = _step51.value;
-            if (win.max) {
-              win.w = workspace.clientWidth;
-              win.h = workspace.clientHeight;
-              place(win);
-            } else if (win.snap) snap(win, win.snap);
-          }
-        } catch (err) {
-          _iterator51.e(err);
-        } finally {
-          _iterator51.f();
-        }
-        paintStatus();
-        renderDesktop();
+        onOrient();
       });
       workspace.addEventListener("contextmenu", function (event) {
         if (event.target.closest(".window, .desk-icon")) return;
@@ -8389,16 +8377,53 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }, true);
       shadeHandle.addEventListener("click", openShade);
       var lastOrient = "".concat(window.innerWidth, "x").concat(window.innerHeight);
+      function relayoutWindows() {
+        var width = workspace.clientWidth;
+        var height = workspace.clientHeight;
+        var narrow = width < 760 || height > width;
+        var _iterator51 = _createForOfIteratorHelper(windows.values()),
+          _step51;
+        try {
+          for (_iterator51.s(); !(_step51 = _iterator51.n()).done;) {
+            var win = _step51.value;
+            if (win.max || narrow) {
+              win.max = true;
+              win.snap = "";
+              win.x = 0;
+              win.y = 0;
+              win.w = width;
+              win.h = height;
+            } else if (win.snap) {
+              snap(win, win.snap);
+              continue;
+            } else {
+              win.w = Math.min(win.w, Math.max(280, width - 16));
+              win.h = Math.min(win.h, Math.max(180, height - 16));
+              win.x = Math.max(0, Math.min(win.x, Math.max(0, width - 72)));
+              win.y = Math.max(0, Math.min(win.y, Math.max(0, height - 48)));
+            }
+            place(win);
+          }
+        } catch (err) {
+          _iterator51.e(err);
+        } finally {
+          _iterator51.f();
+        }
+      }
       function onOrient() {
         var now = "".concat(window.innerWidth, "x").concat(window.innerHeight);
-        if (now === lastOrient) {
-          renderDesktop();
-          return;
+        document.documentElement.setAttribute("data-orient", window.innerWidth >= window.innerHeight ? "landscape" : "portrait");
+        if (now !== lastOrient) {
+          lastOrient = now;
+          arrangeDesktop();
         }
-        lastOrient = now;
-        arrangeDesktop();
         renderDesktop();
         renderDock();
+        relayoutWindows();
+        if (!shade.hidden) buildShade();
+        if (!quick.hidden && quick._sync) quick._sync();
+        if (!overview.hidden) renderOverview();
+        paintStatus();
       }
       window.addEventListener("resize", onOrient);
       window.grove = window.grove || {};
@@ -8723,12 +8748,59 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       boot.textContent = "Хранилище браузера недоступно. Откройте Grove OS без режима блокировки данных.";
       throw new Error("storage");
     }
+    var native = createNative();
+    var STATE_KEYS = ["grove.prefs.v1", "grove.packages.v1", "grove.fs.v1"];
+    function statePath(key) {
+      return "/internal/GroveOS/state/".concat(key, ".json");
+    }
+    function hydrateState() {
+      if (!native.isAndroid) return;
+      native.mkdir("/internal/GroveOS/state");
+      for (var _i19 = 0, _STATE_KEYS = STATE_KEYS; _i19 < _STATE_KEYS.length; _i19++) {
+        var key = _STATE_KEYS[_i19];
+        var disk = native.readText(statePath(key));
+        var local = storage.getItem(key);
+        if (disk && (!local || local.length < 8)) storage.setItem(key, disk);
+      }
+    }
+    function mirrorState(key, value) {
+      if (!native.isAndroid || STATE_KEYS.indexOf(key) < 0) return;
+      native.mkdir("/internal/GroveOS/state");
+      native.writeText(statePath(key), value || "");
+    }
+    hydrateState();
+    var rawSet = storage.setItem;
+    storage.setItem = function (key, value) {
+      rawSet.call(storage, key, value);
+      mirrorState(key, String(value));
+    };
     var fs = new FileSystem(storage);
     ensureInstallers(fs);
     var packages = new PackageManager(storage);
     var prefs = loadPrefs(storage);
-    var native = createNative();
+    function mirrorAll() {
+      var _iterator56 = _createForOfIteratorHelper(STATE_KEYS),
+        _step57;
+      try {
+        for (_iterator56.s(); !(_step57 = _iterator56.n()).done;) {
+          var key = _step57.value;
+          var value = window.localStorage.getItem(key);
+          if (value) mirrorState(key, value);
+        }
+      } catch (err) {
+        _iterator56.e(err);
+      } finally {
+        _iterator56.f();
+      }
+    }
+    mirrorAll();
+    prefs.subscribe(mirrorAll);
+    packages.subscribe(mirrorAll);
+    fs.subscribe(mirrorAll);
     wallpaper.setAttribute("data-wp", prefs.data.wallpaper || "peaks");
+    if (prefs.data.wallpaper === "custom" && prefs.data.customWallpaper) {
+      document.documentElement.style.setProperty("--custom-wall", "url(\"".concat(prefs.data.customWallpaper, "\")"));
+    }
     var started = false;
     var booted = false;
     function showLogin() {
@@ -8805,16 +8877,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       mark.src = "icons/logo.png";
       mark.alt = "Grove OS";
       boot.append(mark, pre);
-      var lines = ["Grove OS 2.3 Betagrovic", "запуск системы", "", "[  ок  ] сессия", "[  ок  ] файлы", "[  ок  ] приложения", "", "Нажмите, чтобы продолжить"];
+      var lines = ["Grove OS 2.3.1 Betagrovic", "запуск системы", "", "[  ок  ] сессия", "[  ок  ] файлы", "[  ок  ] приложения", "", "Нажмите, чтобы продолжить"];
       var index = 0;
       var timer = 0;
-      var _step57 = function step() {
+      var _step58 = function step() {
         if (index >= lines.length) return;
         pre.textContent += "".concat(index ? "\n" : "").concat(lines[index]);
         index += 1;
-        timer = setTimeout(_step57, 140);
+        timer = setTimeout(_step58, 140);
       };
-      timer = setTimeout(_step57, 160);
+      timer = setTimeout(_step58, 160);
       var finish = function finish() {
         if (booted) return;
         booted = true;

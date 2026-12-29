@@ -1,13 +1,13 @@
 {
-  "version": "2.3.0",
+  "version": "2.3.1",
   "codename": "Betagrovic",
-  "changelog": "Betagrovic: вход в Recovery громкостью, раздельные обновления системы и Recovery, шторка, поворот экрана, браузер, бета Android-приложений.",
+  "changelog": "Обновление сохраняет обои, приложения и все данные: перед установкой делается резервная копия. Интерфейс и системная шторка перестраиваются при повороте экрана.",
   "apk_url": "https://vmrcompany.github.io/grove-os/GroveOS.apk",
   "bundle_url": "https://vmrcompany.github.io/grove-os/grove.js",
   "recovery_url": "https://vmrcompany.github.io/grove-os/grove-recovery.img",
   "fill_url": "https://vmrcompany.github.io/grove-os/fill_recovery.sh",
   "recovery_version": "2.3.0",
   "recovery_changelog": "Grove Recovery 2.3 Betagrovic",
-  "sha256": "b2ae3bd116bde379ab0dfa9216987bad2dadac6850927dda7cf01a7dee0a4901",
-  "recovery_sha256": "6f8525863ca4b0b63543454b5475b3a4b630443b838038db1378841b8990c0b8"
+  "sha256": "abbe0701b16c98de3ee328974510f5b1f16f1268a5065d35d32404ab1e938e5a",
+  "recovery_sha256": "7ef1063b324d32baa94425a5ded4b9d32b8051aec37ef752556aac6ba908fe5a"
 }
