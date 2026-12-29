@@ -1,13 +1,13 @@
 {
-  "version": "2.3.1",
-  "codename": "Betagrovic",
-  "changelog": "Обновление сохраняет обои, приложения и все данные: перед установкой делается резервная копия. Интерфейс и системная шторка перестраиваются при повороте экрана.",
+  "version": "2.4.0",
+  "codename": "Polyglot",
+  "changelog": "Первый запуск просит выбрать язык из списка языков мира. Русский первый, English второй. Обновление сохраняет данные.",
   "apk_url": "https://grove-os.mineholde.pro/GroveOS.apk",
   "bundle_url": "https://grove-os.mineholde.pro/grove.js",
   "recovery_url": "https://grove-os.mineholde.pro/grove-recovery.img",
   "fill_url": "https://grove-os.mineholde.pro/fill_recovery.sh",
   "recovery_version": "2.3.0",
   "recovery_changelog": "Grove Recovery 2.3 Betagrovic",
-  "sha256": "abbe0701b16c98de3ee328974510f5b1f16f1268a5065d35d32404ab1e938e5a",
+  "sha256": "73a7ee3b4a27acd7023c4f54ab856a53c0b0a9cad44a8cceb09e87401b6febb8",
   "recovery_sha256": "7ef1063b324d32baa94425a5ded4b9d32b8051aec37ef752556aac6ba908fe5a"
 }

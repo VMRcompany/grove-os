@@ -2324,8 +2324,121 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     __m.readPe = readPe;
   })();
 
+  /* languages.js */
+  (function () {
+    var LANGUAGES = [["ru", "Русский", "Russian"], ["en", "English", "English"], ["ab", "Аҧсуа", "Abkhaz"], ["aa", "Afaraf", "Afar"], ["af", "Afrikaans", "Afrikaans"], ["ak", "Akan", "Akan"], ["sq", "Shqip", "Albanian"], ["am", "አማርኛ", "Amharic"], ["ar", "العربية", "Arabic"], ["an", "Aragonés", "Aragonese"], ["hy", "Հայերեն", "Armenian"], ["as", "অসমীয়া", "Assamese"], ["av", "Авар", "Avaric"], ["ae", "Avesta", "Avestan"], ["ay", "Aymar", "Aymara"], ["az", "Azərbaycan", "Azerbaijani"], ["bm", "Bamanankan", "Bambara"], ["ba", "Башҡорт", "Bashkir"], ["eu", "Euskara", "Basque"], ["be", "Беларуская", "Belarusian"], ["bn", "বাংলা", "Bengali"], ["bh", "भोजपुरी", "Bihari"], ["bi", "Bislama", "Bislama"], ["bs", "Bosanski", "Bosnian"], ["br", "Brezhoneg", "Breton"], ["bg", "Български", "Bulgarian"], ["my", "မြန်မာ", "Burmese"], ["ca", "Català", "Catalan"], ["ch", "Chamoru", "Chamorro"], ["ce", "Нохчийн", "Chechen"], ["ny", "Chichewa", "Chichewa"], ["zh", "中文", "Chinese"], ["cu", "Словѣньскъ", "Church Slavic"], ["cv", "Чӑваш", "Chuvash"], ["kw", "Kernewek", "Cornish"], ["co", "Corsu", "Corsican"], ["cr", "Nehiyaw", "Cree"], ["hr", "Hrvatski", "Croatian"], ["cs", "Čeština", "Czech"], ["da", "Dansk", "Danish"], ["dv", "ދިވެހި", "Divehi"], ["nl", "Nederlands", "Dutch"], ["dz", "རྫོང་ཁ", "Dzongkha"], ["eo", "Esperanto", "Esperanto"], ["et", "Eesti", "Estonian"], ["ee", "Eʋegbe", "Ewe"], ["fo", "Føroyskt", "Faroese"], ["fj", "Vosa Vakaviti", "Fijian"], ["fi", "Suomi", "Finnish"], ["fr", "Français", "French"], ["ff", "Fulfulde", "Fulah"], ["gl", "Galego", "Galician"], ["lg", "Luganda", "Ganda"], ["ka", "ქართული", "Georgian"], ["de", "Deutsch", "German"], ["el", "Ελληνικά", "Greek"], ["gn", "Avañe'ẽ", "Guarani"], ["gu", "ગુજરાતી", "Gujarati"], ["ht", "Kreyòl ayisyen", "Haitian"], ["ha", "Hausa", "Hausa"], ["he", "עברית", "Hebrew"], ["hz", "Otjiherero", "Herero"], ["hi", "हिन्दी", "Hindi"], ["ho", "Hiri Motu", "Hiri Motu"], ["hu", "Magyar", "Hungarian"], ["is", "Íslenska", "Icelandic"], ["io", "Ido", "Ido"], ["ig", "Igbo", "Igbo"], ["id", "Bahasa Indonesia", "Indonesian"], ["ia", "Interlingua", "Interlingua"], ["ie", "Interlingue", "Interlingue"], ["iu", "ᐃᓄᒃᑎᑐᑦ", "Inuktitut"], ["ik", "Iñupiaq", "Inupiaq"], ["ga", "Gaeilge", "Irish"], ["it", "Italiano", "Italian"], ["ja", "日本語", "Japanese"], ["jv", "Basa Jawa", "Javanese"], ["kl", "Kalaallisut", "Kalaallisut"], ["kn", "ಕನ್ನಡ", "Kannada"], ["kr", "Kanuri", "Kanuri"], ["ks", "कॉशुर", "Kashmiri"], ["kk", "Қазақша", "Kazakh"], ["km", "ខ្មែរ", "Khmer"], ["ki", "Gĩkũyũ", "Kikuyu"], ["rw", "Ikinyarwanda", "Kinyarwanda"], ["kv", "Коми", "Komi"], ["kg", "Kikongo", "Kongo"], ["ko", "한국어", "Korean"], ["kj", "Kuanyama", "Kuanyama"], ["ku", "Kurdî", "Kurdish"], ["ky", "Кыргызча", "Kyrgyz"], ["lo", "ລາວ", "Lao"], ["la", "Latina", "Latin"], ["lv", "Latviešu", "Latvian"], ["li", "Limburgs", "Limburgish"], ["ln", "Lingála", "Lingala"], ["lt", "Lietuvių", "Lithuanian"], ["lu", "Tshiluba", "Luba-Katanga"], ["lb", "Lëtzebuergesch", "Luxembourgish"], ["mk", "Македонски", "Macedonian"], ["mg", "Malagasy", "Malagasy"], ["ms", "Bahasa Melayu", "Malay"], ["ml", "മലയാളം", "Malayalam"], ["mt", "Malti", "Maltese"], ["gv", "Gaelg", "Manx"], ["mi", "Māori", "Maori"], ["mr", "मराठी", "Marathi"], ["mh", "Kajin Majel", "Marshallese"], ["mn", "Монгол", "Mongolian"], ["na", "Dorerin Naoero", "Nauru"], ["nv", "Diné bizaad", "Navajo"], ["ng", "Owambo", "Ndonga"], ["ne", "नेपाली", "Nepali"], ["nd", "isiNdebele", "North Ndebele"], ["se", "Davvisámegiella", "Northern Sami"], ["no", "Norsk", "Norwegian"], ["nb", "Norsk bokmål", "Norwegian Bokmal"], ["nn", "Norsk nynorsk", "Norwegian Nynorsk"], ["ii", "ꆈꌠꉙ", "Nuosu"], ["oc", "Occitan", "Occitan"], ["or", "ଓଡ଼ିଆ", "Odia"], ["oj", "Anishinaabemowin", "Ojibwe"], ["om", "Afaan Oromoo", "Oromo"], ["os", "Ирон", "Ossetian"], ["pi", "पालि", "Pali"], ["ps", "پښتو", "Pashto"], ["fa", "فارسی", "Persian"], ["pl", "Polski", "Polish"], ["pt", "Português", "Portuguese"], ["pa", "ਪੰਜਾਬੀ", "Punjabi"], ["qu", "Runa Simi", "Quechua"], ["ro", "Română", "Romanian"], ["rm", "Rumantsch", "Romansh"], ["rn", "Ikirundi", "Rundi"], ["sm", "Gagana Samoa", "Samoan"], ["sg", "Sängö", "Sango"], ["sa", "संस्कृतम्", "Sanskrit"], ["sc", "Sardu", "Sardinian"], ["gd", "Gàidhlig", "Scottish Gaelic"], ["sr", "Српски", "Serbian"], ["sn", "chiShona", "Shona"], ["sd", "سنڌي", "Sindhi"], ["si", "සිංහල", "Sinhala"], ["sk", "Slovenčina", "Slovak"], ["sl", "Slovenščina", "Slovenian"], ["so", "Soomaali", "Somali"], ["nr", "isiNdebele", "South Ndebele"], ["st", "Sesotho", "Southern Sotho"], ["es", "Español", "Spanish"], ["su", "Basa Sunda", "Sundanese"], ["sw", "Kiswahili", "Swahili"], ["ss", "SiSwati", "Swati"], ["sv", "Svenska", "Swedish"], ["tl", "Tagalog", "Tagalog"], ["ty", "Reo Tahiti", "Tahitian"], ["tg", "Тоҷикӣ", "Tajik"], ["ta", "தமிழ்", "Tamil"], ["tt", "Татарча", "Tatar"], ["te", "తెలుగు", "Telugu"], ["th", "ไทย", "Thai"], ["bo", "བོད་ཡིག", "Tibetan"], ["ti", "ትግርኛ", "Tigrinya"], ["to", "lea fakatonga", "Tongan"], ["ts", "Xitsonga", "Tsonga"], ["tn", "Setswana", "Tswana"], ["tr", "Türkçe", "Turkish"], ["tk", "Türkmençe", "Turkmen"], ["tw", "Twi", "Twi"], ["uk", "Українська", "Ukrainian"], ["ur", "اردو", "Urdu"], ["ug", "ئۇيغۇرچە", "Uyghur"], ["uz", "Oʻzbekcha", "Uzbek"], ["ve", "Tshivenḓa", "Venda"], ["vi", "Tiếng Việt", "Vietnamese"], ["vo", "Volapük", "Volapuk"], ["wa", "Walon", "Walloon"], ["cy", "Cymraeg", "Welsh"], ["fy", "Frysk", "Western Frisian"], ["wo", "Wolof", "Wolof"], ["xh", "isiXhosa", "Xhosa"], ["yi", "ייִדיש", "Yiddish"], ["yo", "Yorùbá", "Yoruba"], ["za", "Vahcuengh", "Zhuang"], ["zu", "isiZulu", "Zulu"]];
+    function languageByCode(code) {
+      for (var i = 0; i < LANGUAGES.length; i++) if (LANGUAGES[i][0] === code) return LANGUAGES[i];
+      return LANGUAGES[0];
+    }
+    function isLanguage(code) {
+      for (var i = 0; i < LANGUAGES.length; i++) if (LANGUAGES[i][0] === code) return true;
+      return false;
+    }
+    __m.LANGUAGES = LANGUAGES;
+    __m.languageByCode = languageByCode;
+    __m.isLanguage = isLanguage;
+  })();
+
+  /* i18n.js */
+  (function () {
+    var languageByCode = __m.languageByCode;
+    var STRINGS = {
+      ru: {
+        bootTitle: "Grove OS 2.4.0",
+        bootStart: "запуск системы",
+        bootSession: "[  ок  ] сессия",
+        bootFiles: "[  ок  ] файлы",
+        bootApps: "[  ок  ] приложения",
+        bootContinue: "Нажмите, чтобы продолжить",
+        chooseLanguage: "Выберите язык",
+        chooseLanguageHint: "Русский стоит первым, English вторым, дальше все языки по порядку.",
+        continue: "Продолжить",
+        searchLanguage: "Найти язык",
+        login: "Войти",
+        pin: "PIN",
+        badPin: "Неверный PIN",
+        user: "Пользователь",
+        language: "Язык",
+        languageSaved: "Язык сохранён.",
+        settings: "Параметры",
+        findSetting: "Найти параметр",
+        system: "Система",
+        sound: "Звук",
+        network: "Сеть и интернет",
+        personalize: "Персонализация",
+        apps: "Приложения",
+        accounts: "Учётные записи",
+        time: "Время и язык",
+        access: "Специальные возможности",
+        privacy: "Конфиденциальность и безопасность",
+        update: "Обновления ПО",
+        about: "О системе"
+      },
+      en: {
+        bootTitle: "Grove OS 2.4.0",
+        bootStart: "starting system",
+        bootSession: "[  ok  ] session",
+        bootFiles: "[  ok  ] files",
+        bootApps: "[  ok  ] apps",
+        bootContinue: "Tap to continue",
+        chooseLanguage: "Choose language",
+        chooseLanguageHint: "Russian is first, English is second, then every language in order.",
+        continue: "Continue",
+        searchLanguage: "Find a language",
+        login: "Sign in",
+        pin: "PIN",
+        badPin: "Wrong PIN",
+        user: "User",
+        language: "Language",
+        languageSaved: "Language saved.",
+        settings: "Settings",
+        findSetting: "Find a setting",
+        system: "System",
+        sound: "Sound",
+        network: "Network and internet",
+        personalize: "Personalization",
+        apps: "Apps",
+        accounts: "Accounts",
+        time: "Time and language",
+        access: "Accessibility",
+        privacy: "Privacy and security",
+        update: "Software updates",
+        about: "About"
+      }
+    };
+    var current = "ru";
+    function uiLang(code) {
+      return code === "ru" ? "ru" : "en";
+    }
+    function setLanguage(code) {
+      current = code || "ru";
+      if (typeof document !== "undefined") {
+        document.documentElement.setAttribute("lang", current);
+        document.documentElement.setAttribute("data-lang", current);
+      }
+    }
+    function getLanguage() {
+      return current;
+    }
+    function t(key) {
+      var pack = STRINGS[uiLang(current)] || STRINGS.en;
+      return pack[key] || STRINGS.en[key] || STRINGS.ru[key] || key;
+    }
+    function languageLabel(code) {
+      var item = languageByCode(code);
+      return item[1] + " · " + item[2];
+    }
+    __m.uiLang = uiLang;
+    __m.setLanguage = setLanguage;
+    __m.getLanguage = getLanguage;
+    __m.t = t;
+    __m.languageLabel = languageLabel;
+  })();
+
   /* prefs.js */
   (function () {
+    var isLanguage = __m.isLanguage;
     var KEY = "grove.prefs.v1";
     var WALLPAPERS = [["peaks", "Вершины"], ["ubuntu", "Ubuntu"], ["fedora", "Fedora"], ["elementary", "elementary OS"], ["popos", "Pop!_OS"], ["manjaro", "Manjaro"], ["custom", "С устройства"]];
     var DEFAULT_PINNED = ["browser", "files", "settings", "terminal"];
@@ -2378,6 +2491,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       pin: "",
       volume: 60,
       welcomed: false,
+      language: "",
       seenSoftware: false,
       seenInstallers: false,
       recentUrls: [],
@@ -2478,6 +2592,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var volume = Number(current.volume);
       current.volume = Number.isFinite(volume) ? Math.max(0, Math.min(100, Math.round(volume))) : 60;
       if (typeof current.displayName !== "string" || !current.displayName.trim()) current.displayName = "Пользователь";
+      if (current.language && !isLanguage(current.language)) current.language = "";
+      if (typeof current.language !== "string") current.language = "";
       var accents = new Set(["grove", "blue", "purple", "orange"]);
       if (!accents.has(current.accent)) current.accent = "grove";
       current.scale = [100, 125, 150].includes(Number(current.scale)) ? Number(current.scale) : 100;
@@ -4026,7 +4142,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   /* settings.js */
   (function () {
     var WALLPAPERS = __m.WALLPAPERS;
-    var PAGES = [["system", "Система"], ["sound", "Звук"], ["network", "Сеть и интернет"], ["personalize", "Персонализация"], ["apps", "Приложения"], ["accounts", "Учётные записи"], ["time", "Время и язык"], ["access", "Специальные возможности"], ["privacy", "Конфиденциальность и безопасность"], ["update", "Обновления ПО"], ["about", "О системе"]];
+    var LANGUAGES = __m.LANGUAGES;
+    var languageLabel = __m.languageLabel;
+    var setLanguage = __m.setLanguage;
+    var t = __m.t;
+    function pages() {
+      return [["system", t("system")], ["sound", t("sound")], ["network", t("network")], ["personalize", t("personalize")], ["apps", t("apps")], ["accounts", t("accounts")], ["time", t("time")], ["access", t("access")], ["privacy", t("privacy")], ["update", t("update")], ["about", t("about")]];
+    }
     function mountSettings(container, api) {
       container.classList.add("app-settings");
       var nav = document.createElement("div");
@@ -4036,16 +4158,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var current = "system";
       var search = document.createElement("input");
       search.type = "search";
-      search.placeholder = "Найти параметр";
+      search.placeholder = t("findSetting");
       search.className = "settings-search";
       var _show = function show(id) {
         current = id;
+        paintNav();
         var _iterator22 = _createForOfIteratorHelper(nav.querySelectorAll(".nav-btn")),
           _step22;
         try {
           for (_iterator22.s(); !(_step22 = _iterator22.n()).done;) {
             var btn = _step22.value;
-            btn.classList.toggle("selected", btn.dataset.id === id);
+            btn.classList.toggle("selected", btn.getAttribute("data-id") === id);
           }
         } catch (err) {
           _iterator22.e(err);
@@ -4055,18 +4178,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         pane.replaceChildren();
         var page = document.createElement("div");
         page.className = "settings-page";
-        var title = PAGES.find(function (item) {
+        var title = pages().find(function (item) {
           return item[0] === id;
         });
-        page.append(heading(title ? title[1] : "Параметры"));
+        page.append(heading(title ? title[1] : t("settings")));
         if (id === "system") systemPage(page, api, _show);else if (id === "sound") soundPage(page, api, _show);else if (id === "network") networkPage(page, api);else if (id === "personalize") personalPage(page, api, _show);else if (id === "apps") appsPage(page, api, _show);else if (id === "accounts") accountsPage(page, api);else if (id === "time") timePage(page, api, _show);else if (id === "access") accessPage(page, api, _show);else if (id === "privacy") privacyPage(page, api);else if (id === "update") updatePage(page, api, _show);else aboutPage(page, api);
         pane.append(page);
       };
       var paintNav = function paintNav() {
         var query = search.value.trim().toLowerCase();
         nav.replaceChildren();
-        var rows = PAGES.filter(function (item) {
-          return item[1].toLowerCase().includes(query);
+        var rows = pages().filter(function (item) {
+          return item[1].toLowerCase().indexOf(query) >= 0;
         });
         if (!rows.length) nav.append(note("Ничего не найдено."));
         var _iterator23 = _createForOfIteratorHelper(rows),
@@ -4079,7 +4202,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             var tab = button(label, "nav-btn", function () {
               return _show(id);
             });
-            tab.dataset.id = id;
+            tab.setAttribute("data-id", id);
             if (id === current) tab.classList.add("selected");
             nav.append(tab);
           };
@@ -4371,7 +4494,29 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           hour24: value
         });
         show("time");
-      }))));
+      })), row(t("language"), languageLabel(api.prefs.data.language || "ru"))));
+      var list = document.createElement("div");
+      list.className = "lang-list";
+      var _loop9 = function _loop9() {
+        var item = LANGUAGES[i];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lang-item" + (item[0] === (api.prefs.data.language || "ru") ? " selected" : "");
+        btn.textContent = item[1] + " · " + item[2];
+        btn.onclick = function () {
+          api.prefs.update({
+            language: item[0]
+          });
+          setLanguage(item[0]);
+          api.notify(t("language"), t("languageSaved"));
+          show("time");
+        };
+        list.appendChild(btn);
+      };
+      for (var i = 0; i < LANGUAGES.length; i++) {
+        _loop9();
+      }
+      page.append(list);
       page.append(note("Часы берутся с устройства. Grove OS не подменяет системное время."));
     }
     function accessPage(page, api, show) {
@@ -4487,14 +4632,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var _iterator28 = _createForOfIteratorHelper(values),
         _step28;
       try {
-        var _loop9 = function _loop9() {
+        var _loop0 = function _loop0() {
           var value = _step28.value;
           wrap.append(button(format(value), value === current ? "btn primary" : "btn", function () {
             return onPick(value);
           }));
         };
         for (_iterator28.s(); !(_step28 = _iterator28.n()).done;) {
-          _loop9();
+          _loop0();
         }
       } catch (err) {
         _iterator28.e(err);
@@ -4826,7 +4971,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var _iterator29 = _createForOfIteratorHelper(parts),
             _step29;
           try {
-            var _loop0 = function _loop0() {
+            var _loop1 = function _loop1() {
               var part = _step29.value;
               built += "/".concat(part);
               var path = built;
@@ -4837,7 +4982,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               }));
             };
             for (_iterator29.s(); !(_step29 = _iterator29.n()).done;) {
-              _loop0();
+              _loop1();
             }
           } catch (err) {
             _iterator29.e(err);
@@ -4870,7 +5015,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var _iterator30 = _createForOfIteratorHelper(rows),
             _step30;
           try {
-            var _loop1 = function _loop1() {
+            var _loop10 = function _loop10() {
               var entry = _step30.value;
               var row = document.createElement("button");
               row.type = "button";
@@ -4898,7 +5043,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               list.append(row);
             };
             for (_iterator30.s(); !(_step30 = _iterator30.n()).done;) {
-              _loop1();
+              _loop10();
             }
           } catch (err) {
             _iterator30.e(err);
@@ -5121,7 +5266,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var _iterator31 = _createForOfIteratorHelper(rows),
             _step31;
           try {
-            var _loop10 = function _loop10() {
+            var _loop11 = function _loop11() {
               var pkg = _step31.value;
               var card = document.createElement("article");
               card.className = "card";
@@ -5162,7 +5307,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               list.append(card);
             };
             for (_iterator31.s(); !(_step31 = _iterator31.n()).done;) {
-              _loop10();
+              _loop11();
             }
           } catch (err) {
             _iterator31.e(err);
@@ -5200,14 +5345,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var _iterator32 = _createForOfIteratorHelper(api.prefs.data.recentUrls),
             _step32;
           try {
-            var _loop11 = function _loop11() {
+            var _loop12 = function _loop12() {
               var url = _step32.value;
               recent.append(button(url, "linkish", function () {
                 return open(url);
               }));
             };
             for (_iterator32.s(); !(_step32 = _iterator32.n()).done;) {
-              _loop11();
+              _loop12();
             }
           } catch (err) {
             _iterator32.e(err);
@@ -5258,7 +5403,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           } else expr += key;
           paint();
         };
-        var _loop12 = function _loop12() {
+        var _loop13 = function _loop13() {
           var key = _arr2[_i11];
           var keyBtn = button(key, "key".concat(key === "=" ? " primary" : ""), function () {
             return press(key);
@@ -5266,7 +5411,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           keys.append(keyBtn);
         };
         for (var _i11 = 0, _arr2 = ["AC", "⌫", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "="]; _i11 < _arr2.length; _i11++) {
-          _loop12();
+          _loop13();
         }
         container.append(display, keys);
         container.tabIndex = 0;
@@ -5308,7 +5453,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var _iterator33 = _createForOfIteratorHelper(names()),
             _step33;
           try {
-            var _loop13 = function _loop13() {
+            var _loop14 = function _loop14() {
               var name = _step33.value;
               var item = button(name, "note-item".concat(name === current ? " selected" : ""), function () {
                 return open(name);
@@ -5316,7 +5461,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               list.append(item);
             };
             for (_iterator33.s(); !(_step33 = _iterator33.n()).done;) {
-              _loop13();
+              _loop14();
             }
           } catch (err) {
             _iterator33.e(err);
@@ -5551,7 +5696,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           for (var i = 0; i < start; i += 1) grid.append(document.createElement("span"));
           var days = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
           var today = isoDate(new Date());
-          var _loop14 = function _loop14() {
+          var _loop15 = function _loop15() {
             var date = isoDate(new Date(cursor.getFullYear(), cursor.getMonth(), day));
             var cell = button(String(day), "day".concat(date === selected ? " selected" : "").concat(date === today ? " today" : "").concat(events.some(function (event) {
               return event.date === date;
@@ -5562,7 +5707,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             grid.append(cell);
           };
           for (var day = 1; day <= days; day += 1) {
-            _loop14();
+            _loop15();
           }
           eventsBox.replaceChildren();
           var todays = events.filter(function (event) {
@@ -5669,7 +5814,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var _iterator35 = _createForOfIteratorHelper(apps),
             _step35;
           try {
-            var _loop15 = function _loop15() {
+            var _loop16 = function _loop16() {
               var app = _step35.value;
               var row = document.createElement("div");
               row.className = "file-row";
@@ -5697,7 +5842,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               list.append(row);
             };
             for (_iterator35.s(); !(_step35 = _iterator35.n()).done;) {
-              _loop15();
+              _loop16();
             }
           } catch (err) {
             _iterator35.e(err);
@@ -7594,7 +7739,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var _iterator40 = _createForOfIteratorHelper(items),
           _step40;
         try {
-          var _loop16 = function _loop16() {
+          var _loop17 = function _loop17() {
               var item = _step40.value;
               if (!item) return 0; // continue
               if (item.sep) {
@@ -7615,7 +7760,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             },
             _ret;
           for (_iterator40.s(); !(_step40 = _iterator40.n()).done;) {
-            _ret = _loop16();
+            _ret = _loop17();
             if (_ret === 0) continue;
           }
         } catch (err) {
@@ -7683,7 +7828,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var _iterator41 = _createForOfIteratorHelper(packages.listInstalled()),
           _step41;
         try {
-          var _loop17 = function _loop17() {
+          var _loop18 = function _loop18() {
             var pkg = _step41.value;
             if (onDesktop(pkg.id)) return 1; // continue
             items.push({
@@ -7694,7 +7839,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             });
           };
           for (_iterator41.s(); !(_step41 = _iterator41.n()).done;) {
-            if (_loop17()) continue;
+            if (_loop18()) continue;
           }
         } catch (err) {
           _iterator41.e(err);
@@ -8049,7 +8194,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var _iterator48 = _createForOfIteratorHelper(rows),
             _step48;
           try {
-            var _loop18 = function _loop18() {
+            var _loop19 = function _loop19() {
               var pkg = _step48.value;
               var btn = document.createElement("button");
               btn.type = "button";
@@ -8071,7 +8216,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               grid.append(btn);
             };
             for (_iterator48.s(); !(_step48 = _iterator48.n()).done;) {
-              _loop18();
+              _loop19();
             }
           } catch (err) {
             _iterator48.e(err);
@@ -8170,7 +8315,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var _iterator49 = _createForOfIteratorHelper(WALLPAPERS),
           _step49;
         try {
-          var _loop19 = function _loop19() {
+          var _loop20 = function _loop20() {
             var _step49$value = _slicedToArray(_step49.value, 2),
               value = _step49$value[0],
               label = _step49$value[1];
@@ -8187,7 +8332,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             walls.append(sw);
           };
           for (_iterator49.s(); !(_step49 = _iterator49.n()).done;) {
-            _loop19();
+            _loop20();
           }
         } catch (err) {
           _iterator49.e(err);
@@ -8285,7 +8430,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       panel.append(logoBtn, deskSwitch, clockBtn);
       function renderDesks() {
         deskSwitch.replaceChildren();
-        var _loop20 = function _loop20(index) {
+        var _loop21 = function _loop21(index) {
           var dot = document.createElement("button");
           dot.type = "button";
           dot.className = index === currentDesk ? "desk-dot on" : "desk-dot";
@@ -8297,7 +8442,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           deskSwitch.append(dot);
         };
         for (var index = 0; index < deskCount; index += 1) {
-          _loop20(index);
+          _loop21(index);
         }
       }
       renderDesks();
@@ -8734,6 +8879,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var PackageManager = __m.PackageManager;
     var loadPrefs = __m.loadPrefs;
     var startSession = __m.startSession;
+    var LANGUAGES = __m.LANGUAGES;
+    var setLanguage = __m.setLanguage;
+    var t = __m.t;
     var bootAt = Date.now();
     var wallpaper = document.getElementById("wallpaper");
     var boot = document.getElementById("boot");
@@ -8797,12 +8945,71 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     prefs.subscribe(mirrorAll);
     packages.subscribe(mirrorAll);
     fs.subscribe(mirrorAll);
+    if (prefs.data.language) setLanguage(prefs.data.language);
     wallpaper.setAttribute("data-wp", prefs.data.wallpaper || "peaks");
     if (prefs.data.wallpaper === "custom" && prefs.data.customWallpaper) {
       document.documentElement.style.setProperty("--custom-wall", "url(\"".concat(prefs.data.customWallpaper, "\")"));
     }
     var started = false;
     var booted = false;
+    function showLanguage() {
+      login.hidden = false;
+      desktop.hidden = true;
+      login.replaceChildren();
+      var card = document.createElement("form");
+      card.className = "login-card lang-card";
+      var title = document.createElement("h1");
+      title.textContent = "Выберите язык / Choose language";
+      var hint = document.createElement("p");
+      hint.className = "muted";
+      hint.textContent = "Русский, English, затем все языки по порядку.";
+      var search = document.createElement("input");
+      search.type = "search";
+      search.placeholder = "Найти язык / Find a language";
+      var list = document.createElement("div");
+      list.className = "lang-list";
+      var selected = prefs.data.language || "ru";
+      function paint(filter) {
+        list.replaceChildren();
+        var q = String(filter || "").toLowerCase();
+        var _loop22 = function _loop22() {
+          var item = LANGUAGES[i];
+          var label = item[1] + " · " + item[2];
+          if (q && label.toLowerCase().indexOf(q) < 0 && item[0].indexOf(q) < 0) return 1; // continue
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lang-item" + (item[0] === selected ? " selected" : "");
+          btn.textContent = label;
+          btn.setAttribute("data-code", item[0]);
+          btn.onclick = function () {
+            selected = item[0];
+            paint(search.value);
+          };
+          list.appendChild(btn);
+        };
+        for (var i = 0; i < LANGUAGES.length; i++) {
+          if (_loop22()) continue;
+        }
+      }
+      search.onkeyup = function () {
+        paint(search.value);
+      };
+      var submit = document.createElement("button");
+      submit.type = "submit";
+      submit.className = "btn primary";
+      submit.textContent = "Продолжить / Continue";
+      card.append(title, hint, search, list, submit);
+      card.addEventListener("submit", function (event) {
+        event.preventDefault();
+        prefs.update({
+          language: selected
+        });
+        setLanguage(selected);
+        showLogin();
+      });
+      paint("");
+      login.append(card);
+    }
     function showLogin() {
       login.hidden = false;
       desktop.hidden = true;
@@ -8814,7 +9021,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       avatar.src = "icons/logo.png";
       avatar.alt = "";
       var name = document.createElement("h1");
-      name.textContent = prefs.data.displayName || "Пользователь";
+      name.textContent = prefs.data.displayName || t("user");
       var sub = document.createElement("p");
       sub.className = "muted";
       sub.textContent = "Grove OS";
@@ -8822,19 +9029,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       error.className = "err";
       var pin = document.createElement("input");
       pin.type = "password";
-      pin.placeholder = "PIN";
+      pin.placeholder = t("pin");
       pin.autocomplete = "current-password";
       var submit = document.createElement("button");
       submit.type = "submit";
       submit.className = "btn primary";
-      submit.textContent = "Войти";
+      submit.textContent = t("login");
       card.append(avatar, name, sub);
       if (prefs.data.pin) card.append(pin);
       card.append(error, submit);
       card.addEventListener("submit", function (event) {
         event.preventDefault();
         if (prefs.data.pin && pin.value !== prefs.data.pin) {
-          error.textContent = "Неверный PIN";
+          error.textContent = t("badPin");
           card.classList.remove("shake");
           void card.offsetWidth;
           card.classList.add("shake");
@@ -8869,6 +9076,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       }
     }
+    function afterBoot() {
+      if (!prefs.data.language) showLanguage();else showLogin();
+    }
     function runBoot() {
       var pre = document.createElement("pre");
       pre.className = "boot-log";
@@ -8877,7 +9087,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       mark.src = "icons/logo.png";
       mark.alt = "Grove OS";
       boot.append(mark, pre);
-      var lines = ["Grove OS 2.3.1 Betagrovic", "запуск системы", "", "[  ок  ] сессия", "[  ок  ] файлы", "[  ок  ] приложения", "", "Нажмите, чтобы продолжить"];
+      var lines = [t("bootTitle"), t("bootStart"), "", t("bootSession"), t("bootFiles"), t("bootApps"), "", t("bootContinue")];
       var index = 0;
       var timer = 0;
       var _step58 = function step() {
@@ -8892,7 +9102,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         booted = true;
         clearTimeout(timer);
         boot.hidden = true;
-        showLogin();
+        afterBoot();
       };
       boot.addEventListener("click", finish);
       window.addEventListener("keydown", finish, false);
