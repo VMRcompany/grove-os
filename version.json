@@ -1,8 +1,8 @@
-﻿{
-    "version":  "2.2.0",
-    "changelog":  "Исправлен запуск рабочего стола, отключён зум системы, обновлён Recovery.",
-    "apk_url":  "https://vmrcompany.github.io/grove-os/GroveOS.apk",
-    "bundle_url":  "https://vmrcompany.github.io/grove-os/grove.js",
-    "recovery_url":  "https://vmrcompany.github.io/grove-os/grove-recovery.img",
-    "sha256":  "5dc9fcc43dc57d330f12806371b32ca5230d1243f7c18f900cd3d9079238b635"
+{
+    "version": "2.2.0",
+    "changelog": "Исправлен запуск рабочего стола, отключён зум системы, обновлён Recovery.",
+    "apk_url": "https://vmrcompany.github.io/grove-os/GroveOS.apk",
+    "bundle_url": "https://vmrcompany.github.io/grove-os/grove.js",
+    "recovery_url": "https://vmrcompany.github.io/grove-os/grove-recovery.img",
+    "sha256": "5dc9fcc43dc57d330f12806371b32ca5230d1243f7c18f900cd3d9079238b635"
 }
