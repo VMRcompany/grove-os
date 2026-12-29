@@ -1,16 +1,18 @@
-Grove OS APK — ручная установка после Recovery
+Grove OS APK — ручная установка
 
-Ставьте APK только после Grove Recovery.
+1. Скачайте свежий GroveOS.apk с сайта.
+2. Подключите устройство по USB.
+3. Если есть root:
+   adb root
+   adb shell mount -o remount,rw /system
+   adb push GroveOS.apk /system/app/GroveOS.apk
+   adb shell chmod 644 /system/app/GroveOS.apk
+   adb reboot
+4. Если root нет:
+   adb install -r GroveOS.apk
+   Затем выберите Grove OS как домашний экран.
 
-1. Скачайте GroveOS.apk.
-2. Подключите Wexler.Book T7007 по USB.
-3. adb root
-4. adb shell mount -o remount,rw /system
-5. adb push GroveOS.apk /system/app/GroveOS.apk
-6. adb shell chmod 644 /system/app/GroveOS.apk
-7. adb reboot
-
-Если не хотите делать это вручную, GroveLoader.exe после Recovery сам поставит APK и перезагрузит книгу.
+Если не хотите делать это вручную, GroveLoader.exe скачает последнюю версию, поставит APK и перезагрузит устройство.
 
 Обновления:
    Когда на сайте появится новая версия, откроется окно «Обновить Grove OS?».

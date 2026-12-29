@@ -73,7 +73,8 @@ nav a { color: var(--muted); text-decoration: none; }
   margin: 0 0 18px;
 }
 .panel.accent { border-color: rgba(143,208,168,.35); }
-.steps { padding-left: 20px; }
+.steps, .need { padding-left: 20px; }
+.need li { margin: 0 0 6px; }
 .note, footer, .hero p { color: var(--muted); }
 pre {
   background: #0c1013;

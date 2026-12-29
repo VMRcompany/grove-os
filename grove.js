@@ -8214,7 +8214,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           showDesk(currentDesk + (event.key === "ArrowRight" ? 1 : -1));
           return;
         }
-        if (event.ctrlKey && event.altKey && event.key.toLowerCase() === "t") {
+        if (event.ctrlKey && event.altKey && String(event.key || "").toLowerCase() === "t") {
           event.preventDefault();
           launch("terminal");
           return;
@@ -8508,15 +8508,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       desktop.hidden = false;
       if (!started) {
         started = true;
-        startSession({
-          fs: fs,
-          packages: packages,
-          prefs: prefs,
-          native: native,
-          desktop: desktop,
-          bootAt: bootAt,
-          onLock: showLogin
-        });
+        try {
+          startSession({
+            fs: fs,
+            packages: packages,
+            prefs: prefs,
+            native: native,
+            desktop: desktop,
+            bootAt: bootAt,
+            onLock: showLogin
+          });
+        } catch (err) {
+          desktop.hidden = false;
+          login.hidden = true;
+          if (window.console) console.log(String(err && err.message ? err.message : err));
+        }
       }
     }
     function runBoot() {
@@ -8527,7 +8533,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       mark.src = "icons/logo.png";
       mark.alt = "Grove OS";
       boot.append(mark, pre);
-      var lines = ["Grove OS 2.1", "запуск рабочего стола", "", "[  ок  ] сессия", "[  ок  ] файлы", "[  ок  ] приложения", "", "Нажмите, чтобы продолжить"];
+      var lines = ["Grove OS 2.2", "запуск рабочего стола", "", "[  ок  ] сессия", "[  ок  ] файлы", "[  ок  ] приложения", "", "Нажмите, чтобы продолжить"];
       var index = 0;
       var timer = 0;
       var _step54 = function step() {
@@ -8545,9 +8551,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         showLogin();
       };
       boot.addEventListener("click", finish);
-      window.addEventListener("keydown", finish, {
-        once: true
-      });
+      window.addEventListener("keydown", finish, false);
       setTimeout(finish, 2400);
     }
     runBoot();
