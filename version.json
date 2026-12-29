@@ -1,0 +1,8 @@
+﻿{
+    "version":  "2.1.0",
+    "changelog":  "Исправлен запуск на Android 4.0.3, громкость, окно обновления, терминал загрузок и Python.",
+    "apk_url":  "https://vmrcompany.github.io/grove-os/GroveOS.apk",
+    "bundle_url":  "https://vmrcompany.github.io/grove-os/grove.js",
+    "recovery_url":  "https://vmrcompany.github.io/grove-os/grove-recovery.img",
+    "sha256":  "35ff5909d510277fcb14ad6ee88365eb77e6dbc6c7740801ada99ebdc6740fb3"
+}

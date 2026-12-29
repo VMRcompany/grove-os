@@ -1,0 +1,96 @@
+:root {
+  --bg: #0d1210;
+  --panel: #17201b;
+  --text: #e7ece8;
+  --muted: #a7b0aa;
+  --accent: #8fd0a8;
+  --ink: #102018;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 17px/1.55 "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+a { color: var(--accent); }
+.top, main, .hero, footer {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+}
+.brand img, footer img { width: 36px; height: 36px; border-radius: 10px; }
+nav { display: flex; gap: 16px; flex-wrap: wrap; }
+nav a { color: var(--muted); text-decoration: none; }
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 28px;
+  align-items: center;
+  padding: 18px 0 28px;
+}
+.hero h1 { font-size: 42px; line-height: 1.1; margin: 8px 0 12px; }
+.eyebrow { color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; font-size: 13px; }
+.hero-art {
+  width: 100%;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35);
+}
+.hero-actions, .panel { margin-top: 8px; }
+.btn {
+  display: inline-block;
+  margin: 0 8px 8px 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,.16);
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 22px;
+  padding: 26px;
+  margin: 0 0 18px;
+}
+.panel.accent { border-color: rgba(143,208,168,.35); }
+.steps { padding-left: 20px; }
+.note, footer, .hero p { color: var(--muted); }
+pre {
+  background: #0c1013;
+  padding: 14px;
+  border-radius: 12px;
+  overflow: auto;
+  color: #d7e7dc;
+}
+code { font-family: Consolas, monospace; }
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 28px;
+}
+@media (max-width: 860px) {
+  .hero, .top { display: block; }
+  .hero h1 { font-size: 32px; }
+  nav { margin-top: 12px; }
+}

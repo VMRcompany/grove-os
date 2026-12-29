@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grove OS — система для Wexler.Book T7007</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="Grove OS" />
+      <span>Grove OS</span>
+    </a>
+    <nav>
+      <a href="#install">Установка</a>
+      <a href="#diy">Сделать самому</a>
+      <a href="#bot">Через установщик</a>
+      <a href="#ota">Обновления</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Wexler.Book T7007 · Android 4.0.3</p>
+      <h1>Рабочий стол Grove OS для электронной книги</h1>
+      <p>Системный лаунчер, файлы, галерея, терминал PowerShell, пакеты .grv и обновления по воздуху. Сначала ставится Recovery, затем сама система.</p>
+      <div class="hero-actions">
+        <a class="btn" href="GroveLoader.exe">Скачать GroveLoader.exe</a>
+        <a class="btn ghost" href="grove-recovery.img">Скачать Recovery</a>
+        <a class="btn ghost" href="GroveOS.apk">Скачать APK</a>
+      </div>
+    </div>
+    <img class="hero-art" src="assets/peaks.jpg" alt="Обои Вершины" />
+  </section>
+
+  <main>
+    <section id="install" class="panel">
+      <h2>Порядок установки</h2>
+      <ol class="steps">
+        <li><strong>Recovery.</strong> Сначала поставьте Grove Recovery. Без него нельзя безопасно вернуться к заводскому Android.</li>
+        <li><strong>Система.</strong> Затем установите GroveOS.apk как домашний экран. Книга будет открывать только Grove OS.</li>
+        <li><strong>Обновления.</strong> Следующие версии приходят сами: появится окно «Обновить Grove OS?».</li>
+      </ol>
+    </section>
+
+    <section id="bot" class="panel accent">
+      <h2>Если хотите, чтобы установку сделал бот</h2>
+      <p>Скачайте <a href="GroveLoader.exe">GroveLoader.exe</a> для Windows и запустите его. Программа покажет все устройства, подключённые по USB. Выберите нужную книгу — установщик сам запишет Recovery, затем APK Grove OS и перезагрузит устройство.</p>
+      <ol>
+        <li>Включите на книге отладку по USB и подключите её к компьютеру.</li>
+        <li>Запустите GroveLoader.exe. Если Windows спросит разрешение, подтвердите запуск.</li>
+        <li>Нажмите «Обновить список» и выберите Wexler.Book T7007.</li>
+        <li>Нажмите «Установить Grove OS» и дождитесь перезагрузки.</li>
+      </ol>
+      <p class="note">Установщик работает тем же способом, что и ручная прошивка: ADB, резервная копия recovery, запись только раздела recovery, затем системный APK. Другие телефоны в списке видны, но установка на них не запускается.</p>
+    </section>
+
+    <section id="diy" class="panel">
+      <h2>Если хотите сделать сами</h2>
+      <h3>1. Поставить Grove Recovery</h3>
+      <p>Скачайте <a href="grove-recovery.img">grove-recovery.img</a>. Подключите T7007 по USB и выполните:</p>
+      <pre>adb devices
+adb root
+adb shell mkdir /mnt/sdcard/GroveBackup
+adb shell dd if=/dev/block/mtdblock3 of=/mnt/sdcard/GroveBackup/stock_recovery.img bs=16384 count=1024
+adb pull /mnt/sdcard/GroveBackup/stock_recovery.img stock_recovery.img
+adb push grove-recovery.img /mnt/sdcard/GroveBackup/grove-recovery.img
+adb push fill_recovery.sh /mnt/sdcard/GroveBackup/fill_recovery.sh
+adb shell sh /mnt/sdcard/GroveBackup/fill_recovery.sh</pre>
+      <p>Скрипт записи: <a href="fill_recovery.sh">fill_recovery.sh</a>. Записывайте образ только в раздел recovery, блоками по 16384 байт. Boot и bootloader не трогайте. В Recovery вход: выключить книгу и зажать питание + Home или питание + громкость. Команда из терминала Grove OS: <code>Restart-Computer -Recovery</code>.</p>
+      <p>В меню Recovery есть boot, reboot, poweroff, restore-stock и wipe-cache. Пункт restore-stock возвращает заводской Android из сохранённой копии.</p>
+
+      <h3>2. Поставить GroveOS.apk</h3>
+      <p>APK ставьте только после Recovery. Скачайте <a href="GroveOS.apk">GroveOS.apk</a>:</p>
+      <pre>adb root
+adb shell mount -o remount,rw /system
+adb push GroveOS.apk /system/app/GroveOS.apk
+adb shell chmod 644 /system/app/GroveOS.apk
+adb reboot</pre>
+      <p>После включения должна открыться Grove OS. Подробные текстовые файлы: <a href="install-recovery.txt">Recovery</a> и <a href="install-apk.txt">APK</a>.</p>
+    </section>
+
+    <section id="ota" class="panel">
+      <h2>Обновления по воздуху</h2>
+      <p>Книга читает <a href="version.json">version.json</a>. Если на сайте версия новее, на старой системе появляется окно с вопросом об обновлении. Кнопка «Установить» скачивает APK, проверяет SHA-256, ставит систему и перезагружает устройство.</p>
+      <p>В терминале то же самое: <code>Get-GroveUpdate</code> и <code>Update-GroveOS</code>. Справка: <code>help</code>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Домен</h2>
+      <p>Сайт можно открыть как <strong>grove-os.mineholde.pro</strong>. Для этого нужна DNS-запись:</p>
+      <pre>Тип: CNAME
+Имя: grove-os
+Значение: vmrcompany.github.io</pre>
+      <p>Когда запись появится, для домена включается HTTPS.</p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/logo.png" alt="" />
+    <span>Grove OS · VMRcompany</span>
+  </footer>
+</body>
+</html>

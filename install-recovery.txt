@@ -1,0 +1,18 @@
+Grove Recovery — ручная установка на Wexler.Book T7007
+
+Сначала поставьте Recovery, потом APK.
+
+1. Скачайте grove-recovery.img с сайта Grove OS.
+2. Подключите книгу к компьютеру по USB.
+3. Проверьте устройство:
+   adb devices
+4. Сохраните заводской recovery:
+   adb shell dd if=/dev/block/mtdblock3 of=/mnt/sdcard/GroveBackup/stock_recovery.img bs=16384 count=1024
+   adb pull /mnt/sdcard/GroveBackup/stock_recovery.img stock_recovery.img
+5. Запишите Grove Recovery только в раздел recovery.
+   Не записывайте образ в boot и не трогайте bootloader.
+6. Перезагрузите книгу в Recovery:
+   adb reboot recovery
+   или выключите книгу и зажмите питание + Home, либо питание + громкость.
+
+Если не хотите делать это вручную, скачайте GroveLoader.exe и выберите книгу в списке устройств.
